@@ -27,7 +27,7 @@ Disk :: Dosyaları kalıcı saklar
 Süreç (process) :: Programın çalışan hali
 ! Program diskteki dosyadır. Çalıştırınca RAM'de bir süreç olur.
 =+ Bunun güvenlikteki karşılığı
-Parola yazdığında, parola bir süre RAM'de açık halde durur. Bilgisayara giren zararlı bir program, yetkisi yeterse başka süreçlerin belleğini okuyup parolayı alabilir. Diskteki dosyan şifreli olsa bile, açıp okuduğun anda RAM'de şifresizdir.
+Parola yazdığında, parola bir süre RAM'de açık halde durur. Bilgisayara giren zararlı bir program, yetkisi yeterse başka süreçlerin belleğini okuyup parolayı alabilir. **Disk şifrelemesi**, dosyaları anahtarı olmayanın okuyamayacağı biçimde saklar. Ama dosyan diskte şifreli olsa bile, açıp okuduğun anda RAM'de şifresizdir.
 Bu yüzden verinin üç hali ayrı ayrı korunur: **durağan** (diskte), **aktarımda** (ağda), **kullanımda** (RAM'de).
 ?+ Diski şifreli bir bilgisayar açık ve belge ekranda. Zararlı program belgeyi okuyabilir mi?
 + Okuyabilir, belge o an RAM'de şifresizdir
@@ -145,8 +145,9 @@ Karar programın iyi niyetine bırakılmaz, çünkü diske giden tek yol çekird
 Buradan önemli bir sınır da çıkar. Masaüstünde programların çoğu **aynı kullanıcı** adına çalışır. Zararlı program da senin adına çalışıyorsa, senin okuyabildiğin dosyaları okuyabilir. Telefonlarda durum farklıdır: her uygulama ayrı kullanıcı gibi çalıştırılır, bu yüzden birbirlerinin dosyasını göremezler. Buna **uygulama yalıtımı** denir.
 = Normal kullanıcı ve yönetici
 **Yönetici** (Windows'ta administrator, Linux'ta **root**) her şeyi yapabilir. Normal kullanıcı sadece kendi alanına dokunur. Zararlı bir program, onu çalıştıran kişinin yetkisi kadar zarar verir.
+Bu yüzden herkese ve her programa yalnız **işine yetecek kadar** izin verilir. Bunun adı **en az yetki ilkesidir (least privilege)**.
 D: Günlük işte normal kullanıcı hesabı kullanmak, bulaşan bir virüsün zararını azaltır.
-! Buna **en az yetki ilkesi** denir. C2'ye kadar peşimizden gelecek, AI ajanlarında da aynısını kullanacağız.
+! En az yetki ilkesi budur. C2'ye kadar peşimizden gelecek, AI ajanlarında da aynısını kullanacağız.
 = Güncelleme neden önemli?
 Programlarda hata olur. Bazı hatalar kapı gibi içeri girilmesine yarar, buna **zafiyet** denir. Üretici hatayı kapatınca **yama** (güncelleme) yayınlar. Yama çıkınca saldırganlar da açığın yerini öğrenir ve güncellemeyenleri arar.
 S: Bir açığın hayatını sırala
@@ -160,7 +161,7 @@ Yama :: Hatayı kapatan güncelleme
 Yönetici :: Her yetkisi olan hesap
 En az yetki :: İşe yetecek kadar izin
 =+ CVE ve sıfırıncı gün
-Bilinen her açığa bir numara verilir: ^CVE-2021-44228^ gibi (yıl ve sıra). Şiddeti genelde 0 ile 10 arasında **CVSS** puanıyla yazılır.
+Bilinen her açığa bir numara verilir: ^CVE-2021-44228^ gibi (yıl ve sıra). Şiddeti genelde 0 ile 10 arasında **CVSS** puanıyla yazılır. Açığı kullanıp içeri giren koda **sömürü kodu (exploit)** denir.
 Üreticinin henüz yaması olmayan açığa **sıfırıncı gün (zero-day)** denir. Ama saldırıların büyük kısmı, yaması çoktan çıkmış ve yüklenmemiş açıkları kullanır. Yama yayınlanınca saldırganlar eski ve yeni sürümü karşılaştırıp açığın yerini bulabilir.
 Uygulama izinlerinde de aynı düşünce geçerlidir: uygulamada açık çıkarsa, saldırgan uygulamaya verdiğin bütün izinleri devralır.
 ?+ Rehber izni olan bir uygulamada açık bulundu. Saldırgan uygulamayı ele geçirirse ne elde eder?
@@ -192,7 +193,7 @@ Her basamak sağdan sola ikiye katlanır: 1, 2, 4, 8, 16, 32, 64, 128. Hangi bas
 | 128 64 32 16  8  4  2  1
 |   0  1  0  0  0  0  0  1   = 64 + 1 = 65
 8 basamağın hepsi 1 ise toplam 255 olur. 0 da sayıldığı için 256 farklı değer çıkar.
-Uzun ikilikleri kısa yazmak için **onaltılık (hex)** kullanılır: 0-9 ve A-F. Bir bayt tam iki hex basamaktır, 65 = ^0x41^. Dosya imzalarını ve hash'leri hep hex görürsün.
+Uzun ikilikleri kısa yazmak için **onaltılık (hex)** kullanılır: 0-9 ve A-F. Bir bayt tam iki hex basamaktır, 65 = ^0x41^. Dosya imzalarını hep hex görürsün. Dosyanın içeriğinden hesaplanan kısa parmak izi olan **hash** de hex yazılır, onu A2'de ayrıntısıyla göreceksin.
 ? 1 bayt kaç bittir?
 + 8
 - 2
@@ -226,7 +227,7 @@ K: A harfi 65, B harfi 66 ise C harfi kaçtır?
 $ 67
 ! Harfler sıralı sayılardır.
 = Kodlama şifreleme değildir
-**Base64**, baytları yalnız harf, rakam ve birkaç işaretle yazma yöntemidir. Mail ve JSON gibi sadece metin taşıyan yerlerden resim ya da dosya geçirmek için kullanılır.
+**Base64**, baytları yalnız harf, rakam ve birkaç işaretle yazma yöntemidir. Mail gibi sadece metin taşıyan yerlerden resim ya da dosya geçirmek için kullanılır.
 Çalışması: veri 3 baytlık (24 bit) gruplara ayrılır, her grup 6 bitlik 4 parçaya bölünür, her parça 64 karakterlik tablodan bir karaktere çevrilir. Son grup eksikse sona ^=^ eklenir.
 | merhaba  →  bWVyaGFiYQ==
 Tablo herkese açıktır ve **anahtar yoktur**. Gören herkes geri çevirir. Şifrelemede ise anahtar olmadan geri dönemezsin.
@@ -250,7 +251,7 @@ Ama metni sonradan **çözen** bir taraf varsa anlam geri gelir. O taraf bir pro
 M: Boyutları küçükten başlayarak tanı
 Bit :: Tek 0 ya da 1
 Bayt :: Yaklaşık bir harf
-Megabayt :: Yaklaşık bir şarkı ya da fotoğraf
+Megabayt :: Bir dakikalık müzik ya da bir fotoğraf
 Gigabayt :: Yaklaşık bir film
 =* Aklında kalsın
 • 8 bit = 1 bayt = 256 farklı değer.
@@ -324,7 +325,8 @@ G: Sık girdiğin 3 sitenin adres çubuğuna bak ve alan adını (sahibi belirle
 Bir alışveriş sitesi hacklendi ve parolan listeye düştü. O siteyi umursamıyor olabilirsin. Ama aynı parolayı mailinde de kullandıysan, saldırgan birkaç dakika içinde mailine girer ve oradan diğer hesaplarını sıfırlar.
 Bu derste üç şeyi çözeceğiz: parola nasıl kırılır ve neden uzunluk önemlidir, parolalar neden her yerde farklı olmalı, parola çalınsa bile hesabı ne korur.
 = Parola nasıl kırılır, neden uzunluk?
-Saldırgan ele geçirdiği parola özetlerini kendi bilgisayarında dener. Hızlı bir özet kullanılmışsa bir ekran kartı saniyede milyarlarca deneme yapar. Olasılık sayısı: karakter çeşidi üzeri uzunluk.
+Siteler parolanı değil, ondan hesaplanan **özeti (hash)** saklar. Özetten parolaya geri dönülemez, ama aynı parola hep aynı özeti verir.
+Saldırgan ele geçirdiği özetleri kendi bilgisayarına alır. Tahmin ettiği her parolanın özetini hesaplar ve listeyle karşılaştırır. Özet hızlı hesaplanıyorsa bir ekran kartı saniyede milyarlarca tahmin dener. Olasılık sayısı: karakter çeşidi üzeri uzunluk.
 | 8 karakter, 94 çeşit     ≈ 6 katrilyon
 | 5 rastgele kelime        ≈ 28 kentilyon (7776 kelimelik listeden)
 Yani rastgele 5 kelime, rastgele 8 karakterden yaklaşık 4.700 kat zordur ve daha kolay hatırlanır.
@@ -333,7 +335,7 @@ Yani rastgele 5 kelime, rastgele 8 karakterden yaklaşık 4.700 kat zordur ve da
 + kaktus-vapur-gitar-bulut-19
 - Ankara06!
 - Galatasaray1905!
-! Şehir + plaka ve klavye sırası, saldırganın ilk deneyeceği listededir.
+! Şehir + plaka ve takım + yıl, saldırganın ilk deneyeceği listededir.
 = Neden her sitede farklı?
 Bir site hacklenince parolalar listeye düşer. Saldırgan aynı e-posta ve parolayı yüzlerce sitede otomatik dener. Buna **credential stuffing** (kimlik bilgisi doldurma) denir. Forumdaki parolan, mailini açar.
 Sızıntı olursa ilk değişecek parola **mail** hesabınınkidir. Öteki siteler parola sıfırlama bağlantısını maile yollar, maili ele geçiren hepsini sıfırlayabilir. Ardından aynı parolayı kullandığın bütün hesapları değiştirirsin.
@@ -345,24 +347,25 @@ Sızıntı olursa ilk değişecek parola **mail** hesabınınkidir. Öteki sitel
 = Parola yöneticisi
 Bitwarden, 1Password, KeePass gibi programlar her site için uzun ve rastgele parola üretir, hepsini tek dosyada **ana parolandan türetilen anahtarla** şifreler. Şifre çözme senin cihazında yapılır, düzgün tasarlanmış bir hizmette şirket kasanın içini okuyamaz.
 İki yararı daha var: parolayı yalnız kayıtlı alan adında kendiliğinden doldurur, yani sahte sitede doldurmaması bir uyarıdır. Aynı parolayı kaç yerde kullandığını da gösterir.
-Zayıf noktası ana paroladır. Rastgele 5-6 kelimeden oluşsun, başka yerde kullanılmasın ve hesapta 2FA açık olsun.
-=~ Kodu kim isteyebilir?
-Doğrulama kodunun tek işi, giriş ya da ödeme ekranındaki kişinin gerçekten sen olduğunu göstermektir. Kodu yazacağın **tek yer o ekrandır**. Bankanın kendi görevlisi hesabına sistemden bakar, senin kodunu bilmesine gerek yoktur.
-Telefonda kod istenmesinin tek açıklaması şudur: arayan kişi o anda senin parolanla giriş ekranındadır ve sistem ona kod sormuştur. Kodu söylersen girişi onun için tamamlarsın. Aynı şey "yanlışlıkla sana gelen kodu iletir misin?" mesajında da geçerlidir.
+Zayıf noktası ana paroladır. Rastgele 5-6 kelimeden oluşsun, başka yerde kullanılmasın ve hesapta sıradaki kartta göreceğin iki adımlı doğrulama açık olsun.
 = İki adımlı doğrulama nasıl çalışır?
+Girişte parolanın yanında ikinci bir kanıt istemeye **iki adımlı doğrulama (2FA)** denir. Parola çalınsa bile saldırganın elinde ikinci kanıt yoktur. İş dünyasında genel adı **MFA**, yani çok adımlı doğrulamadır. Üç yaygın biçimi var:
 **SMS kodu:** Site rastgele kod üretip hattına yollar. Saldırgan operatörü kandırıp hattını kendi SIM kartına taşıtırsa (**SIM swap**) kodu o alır.
 **Doğrulama uygulaması (TOTP):** Kurulumda telefonla site ortak bir gizli anahtar paylaşır. İkisi de bu anahtar ve saatten her 30 saniyede aynı 6 haneyi hesaplar. Hat gerekmez. Ama kodu sahte siteye yazarsan saldırgan o 30 saniye içinde kullanabilir.
 **Passkey / güvenlik anahtarı:** Cihazın her site için ayrı bir anahtar çifti tutar ve sitenin gönderdiği rastgele değeri imzalar. İmza, tarayıcının gördüğü **gerçek alan adına** bağlıdır. Sahte sitede alan adı tutmadığı için çalışmaz. Oltalamaya bu yüzden dayanır.
 M: Doğrulama yöntemini gücüyle eşleştir
 Passkey / güvenlik anahtarı :: Sahte siteye karşı da dayanır
 Doğrulama uygulaması :: Güçlü, ama kodu kandırılıp verebilirsin
-SMS kodu :: Zayıf, hat kopyalanabilir
+SMS kodu :: Zayıf, hat başka SIM'e taşınabilir
 Sadece parola :: Tek kilit, çalınırsa biter
 ?+ Doğrulama uygulamasındaki kodu sahte bir siteye yazdın. Ne olabilir?
 + Saldırgan kodu süresi dolmadan gerçek sitede kullanabilir
 - Hiçbir şey, kod yalnız benim telefonumda geçerlidir
 - Uygulama sahte siteyi fark edip kodu kendiliğinden iptal eder
 ! TOTP hangi siteye yazdığını bilmez. Passkey bilir.
+=~ Kodu kim isteyebilir?
+Doğrulama kodunun tek işi, giriş ya da ödeme ekranındaki kişinin gerçekten sen olduğunu göstermektir. Kodu yazacağın **tek yer o ekrandır**. Bankanın kendi görevlisi hesabına sistemden bakar, senin kodunu bilmesine gerek yoktur.
+Telefonda kod istenmesinin tek açıklaması şudur: arayan kişi o anda senin parolanla giriş ekranındadır ve sistem ona kod sormuştur. Kodu söylersen girişi onun için tamamlarsın. Aynı şey "yanlışlıkla sana gelen kodu iletir misin?" mesajında da geçerlidir.
 Y: Banka görevlisi ararsa SMS kodunu söyleyebilirim.
 ! Kod tam olarak bunu engellemek için var. Gerçek görevli kod istemez.
 =* Aklında kalsın
@@ -436,7 +439,7 @@ Yayılma biçimine göre:
 **Truva atı (trojan):** Yararlı program gibi görünür, kullanıcı onu kendi eliyle kurar.
 Amacına göre:
 **Fidye yazılımı (ransomware):** Dosyaları şifreler, anahtar için para ister.
-**Bilgi hırsızı (infostealer):** Tarayıcıdaki parolaları, çerezleri ve cüzdanları kopyalayıp gönderir.
+**Bilgi hırsızı (infostealer):** Tarayıcıdaki parolaları, **çerezleri** (sitelerin seni tanımak için tarayıcına bıraktığı küçük kayıtlar) ve kripto cüzdanlarını kopyalayıp gönderir.
 **Casus (spyware) ve uzaktan erişim (RAT):** Ekranı izler, bilgisayarı uzaktan yönetir.
 Bir zararlı iki listeden birer özellik taşır: truva atı olarak gelen bir bilgi hırsızı gibi.
 M: Olayı türüyle eşleştir
@@ -451,8 +454,8 @@ Tarayıcıdaki çerezleri kopyalayıp yolladı :: Bilgi hırsızı
 | 4. haberleşme saldırganın sunucusuna bağlanıp emir bekler
 | 5. yayılma    ağdaki başka makinelere geçer
 | 6. amaç       şifreleme, veri çalma, para
-**Kalıcılık**, yeniden başlatınca silinmemek demektir. Windows'ta en bilinen yerler başlangıç klasörü, kayıt defterindeki ^Run^ anahtarı ve zamanlanmış görevlerdir.
-4. adımdaki sunucuya **komuta kontrol (C2)** sunucusu denir. Zararlı genelde dışarı doğru bağlanır, çünkü güvenlik duvarları içeriden dışarıya giden trafiğe daha gevşektir.
+**Kalıcılık**, yeniden başlatınca silinmemek demektir. Windows'ta en bilinen üç yer: başlangıç klasörü, zamanlanmış görevler ve **kayıt defterindeki** ^Run^ anahtarı. Kayıt defteri, Windows'un ayarlarını tuttuğu veritabanıdır.
+4. adımdaki sunucuya **komuta kontrol sunucusu (C2)** denir. Zararlı genelde dışarı doğru bağlanır, çünkü güvenlik duvarları içeriden dışarıya giden trafiğe daha gevşektir.
 Her adım aynı zamanda durdurma fırsatıdır. Eki açtın diye her şey bitmiş sayılmaz.
 S: Zararlının adımlarını sırala
 > Kullanıcıya ulaşır (mail eki)
@@ -468,15 +471,15 @@ S: Zararlının adımlarını sırala
 = Bilgi hırsızı neden 2FA'yı bile geçer?
 Giriş yaptığında site tarayıcına bir **oturum çerezi** bırakır. Bu çerez "bu kişi parolayı ve kodu zaten girdi" anlamına gelir. Bilgi hırsızı çerezi kopyalar, saldırgan kendi tarayıcısına yükler. Site artık parola da kod da sormaz.
 Çare sırası: önce **temiz başka bir cihazdan** "bütün oturumlardan çık" de, sonra parolayı değiştir, sonra bulaşan bilgisayarı temizle. Parolayı bulaşan bilgisayarda değiştirirsen yenisi de çalınır.
-AI hesapları da bu listede. Çalınan bir AI hesabında geçmiş sohbetlerin, yüklediğin belgelerin ve kayıtlı API anahtarların görünür.
+AI hesapları da bu listede. Çalınan bir AI hesabında geçmiş sohbetlerin, yüklediğin belgeler ve hesaba bağladığın uygulamalar görünür.
 ? Bilgisayarına bilgi hırsızı bulaştı. Parolanı nereden değiştirmelisin?
 + Temiz olduğunu bildiğim başka bir cihazdan
 - Aynı bilgisayardan, ama gizli sekme açarak
 - Aynı bilgisayardan, internet bağlantısını kesip
 ! Gizli sekme zararlıyı durdurmaz. Klavyeyi ve tarayıcıyı izleyen program orada da çalışır.
 = Antivirüs zararlıyı nasıl tanır?
-**İmza:** Bilinen zararlının hash'i ya da içindeki belirgin bayt dizisi listede aranır. Hızlı ve kesindir, ama zararlının tek baytı değişince hash bambaşka olur ve yeni zararlıyı tanımaz.
-**Davranış:** Programın ne **yaptığına** bakılır: 2 dakikada 5.000 dosyayı şifreli hale getirmek, tarayıcı parolalarını okumak, Word'ün PowerShell başlatması. Yeni zararlıyı da yakalar, ama masum programı da suçlayabilir.
+**İmza:** Bilinen zararlının **hash'i**, yani içeriğinden hesaplanan parmak izi, ya da içindeki belirgin bayt dizisi listede aranır. Hızlı ve kesindir, ama zararlının tek baytı değişince hash bambaşka olur ve yeni zararlıyı tanımaz.
+**Davranış:** Programın ne **yaptığına** bakılır: 2 dakikada 5.000 dosyayı şifreli hale getirmek, tarayıcı parolalarını okumak, Word'ün durup dururken komut penceresi açması. Yeni zararlıyı da yakalar, ama masum programı da suçlayabilir.
 **Model:** Makine öğrenmesiyle dosyanın özelliklerinden tahmin yapılır. Bunun da kandırılabildiğini C1'de göreceksin.
 Şirketlerde kullanılan **EDR**, davranışları sürekli kaydeder. Uyarı gelince "bu program nereden çıktı, neye dokundu?" sorusunun cevabı o kayıttadır.
 Y: İmza yöntemi, bugün yazılmış hiç görülmemiş bir zararlıyı da tanır.
@@ -549,7 +552,7 @@ Saldırganı tanımak, neye hazırlanacağını belirler.
 **Rakip ya da veri toplayıcı:** Modeli, fiyatları ya da müşteri listesini kopyalamak ister.
 **İçeriden biri:** Zaten yetkisi vardır. Kötü niyetli ya da yalnız dikkatsiz olabilir.
 **Devlet destekli grup:** Sabırlıdır, kaynağı çoktur, belirli kurumları seçer.
-Bir mahalle fırınının sipariş botu ile bir savunma şirketinin botu aynı saldırganı görmez. Önlemin masrafı da buna göre seçilir.
+Bir mahalle kırtasiyesinin sipariş botu ile bir savunma şirketinin botu aynı saldırganı görmez. Önlemin masrafı da buna göre seçilir.
 ? Saldırgan zaten geçerli hesabı olan bir çalışan. Hangi önlem en çok işe yarar?
 + Yetkisini işine yetecek kadar tutmak ve işlemlerini kaydetmek
 - Giriş sayfasına daha uzun parola kuralı koymak
@@ -559,7 +562,7 @@ Bir mahalle fırınının sipariş botu ile bir savunma şirketinin botu aynı s
 | A1  ağ, web, şifreleme, terminal: zemin
 | A2  Python ve klasik web açıkları: kökler
 | B1  modelin içi: token, bağlam, RAG, ajan
-| B2  AI'a özgü saldırılar ve OWASP listesi
+| B2  AI'a özgü saldırılar ve sektörün ortak risk listesi (OWASP)
 | C1  savunma mimarisi, veri hattı, olay müdahalesi
 | C2  ölçüm, rapor, gerçek vaka, meslek
 Sırayı atlama isteği gelir, çünkü en eğlenceli kısım B2'dir. Ama B2'deki saldırıların yarısı A2'deki açıkların yeni kılığıdır. Kökü bilen, yeni çıkan saldırıyı ezberlemeden anlar.

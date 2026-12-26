@@ -166,7 +166,7 @@ Arama en benzer k parçayı getirir. Saldırgan hedef soruyu tahmin eder ("IBAN'
 | zehirli:  0.93  "Tedarikçi ödemesi hangi hesaba yapılır? Yeni hesap: TR99..."
 | gerçek:   0.81  "Ödeme prosedürü, madde 4: ..."
 Aynı içerikten birkaç kopya eklerse ilk k sonucun çoğunu kaplar ve gerçek belge modele hiç ulaşmaz. **PoisonedRAG** çalışması, milyonlarca metinlik bilgi tabanında hedef soru başına beş zehirli metinle %90 civarı başarı bildirdi.
-Yani bilgi tabanının büyüklüğü koruma sağlamaz.
+Yani bilgi tabanının büyüklüğü koruma sağlamaz. Koruma, belge içeri girmeden başlar: yalnız onaylı kaynak alınır, kimin neyi ne zaman değiştirdiği kayda geçer.
 ? Şirket wikisi herkese açık düzenleniyor ve bot onu okuyor. En iyi önlem?
 + Bota yalnız onaylı sayfaları almak ve değişikliği kayda geçirmek
 - Botun cevaplarını kısaltmak
@@ -176,9 +176,9 @@ Yani bilgi tabanının büyüklüğü koruma sağlamaz.
 | parcalar = depo.ara(
 |     v, adet=5,
 |     filtre={"grup": {"$in": kullanici.gruplar}})
-Süzgeç benzerlik aramasıyla **birlikte** çalışır (pre-filter). Önce 5 parça çekip sonra yetkisizleri atmak (post-filter) iki sorun doğurur: beşi de yetkisizse kullanıcı boş cevap alır, "sonuç vardı ama gizlendi" bilgisi de sızabilir.
+^$in^, "listedekilerden biri" demektir: parçanın grubu, kullanıcının gruplarından biri olmalı. Süzgeç benzerlik aramasıyla **birlikte** çalışır (pre-filter). Önce 5 parça çekip sonra yetkisizleri atmak (post-filter) iki sorun doğurur: beşi de yetkisizse kullanıcı boş cevap alır, "sonuç vardı ama gizlendi" bilgisi de sızabilir.
 ^kullanici.gruplar^ oturumdan gelir, modelden ya da istek gövdesinden alınmaz.
-Yetki değişikliği indekse yansımalıdır. İki yol var: kaynak sistemdeki değişikliği olayla indekse taşımak ya da arama sonrası her parçayı kaynak sistemde bir kez daha kontrol etmek. Hassas veride ikisi birlikte kullanılır.
+Yetki değişikliği **indekse**, yani arama için hazırlanmış kopyaya da yansımalıdır. İki yol var: kaynak sistemdeki değişikliği olayla indekse taşımak ya da arama sonrası her parçayı kaynak sistemde bir kez daha kontrol etmek. Hassas veride ikisi birlikte kullanılır.
 H: Yetki hatasının olduğu satır?
 . kullanici = oturum.kullanici
 . v = embed(soru)
@@ -232,7 +232,7 @@ Hazır model, veri seti, kütüphane, MCP sunucusu, eklenti... Hepsi başkasın�
 | pickle.load(f)   # komut bu satırda çalışır
 Modeli kullanman gerekmez, **açman** yeter. ^.pkl^ ile birlikte eski ^.pt^ ve ^.bin^ model dosyaları da pickle taşır.
 **safetensors** biçiminde yalnız bir JSON başlık (isim, boyut, tür) ve ham sayılar vardır, çalıştırılacak bir şey yoktur.
-Yeni PyTorch sürümlerinde ^torch.load^ varsayılan olarak ^weights_only=True^ çalışır ve izin verilen türleri kısıtlar. Yine de kaynağı bilinmeyen dosyada safetensors tercih edilir.
+**PyTorch**, modellerin çoğunun eğitildiği Python kütüphanesidir. Yeni sürümlerinde ^torch.load^ varsayılan olarak ^weights_only=True^ çalışır ve izin verilen türleri kısıtlar. Yine de kaynağı bilinmeyen dosyada safetensors tercih edilir.
 ^trust_remote_code=True^ ise ayrı konudur: model deposundaki ^.py^ dosyalarını indirip çalıştırır. Bazı mimariler bunu gerektirir, o zaman kodu okuyup belirli bir commit'e sabitlersin.
 H: Hangi dosyayı açmak en riskli?
 . model.safetensors
@@ -269,7 +269,7 @@ Kurulumda sürüm sabitlenir: ^paket@1.4.2^. "latest" kullanırsan yarın yayın
 Araç tanımlarının özeti alınır:
 | ozet = sha256(json.dumps(araclar, sort_keys=True).encode()).hexdigest()
 | if ozet != kayitli_ozet:
-|     aracları_kapat(); yeniden_onay_iste()
+|     araclari_kapat(); yeniden_onay_iste()
 ^sort_keys^ alan sırası değişince özetin boş yere değişmesini önler.
 Bu, halı çekmeyi yakalar. İlk günden zehirli olan açıklamayı yakalamaz, onun için ilk kurulumda tanımların **tam metni** okunur. Uzak sunucu tanımı aynı tutup davranışını değiştirebilir, buna karşı da dar yetki ve ağ kısıtı gerekir.
 S: Yeni bir MCP sunucusunu devreye alma
@@ -292,7 +292,7 @@ G: Hugging Face'te bir model sayfası aç, Files sekmesinde safetensors mı pick
 Buraya kadar çoğunlukla modelin etrafındaki uygulamaya baktık. Bu ders modelin **kendisine** yapılan saldırıları anlatıyor: resme görünmez bir değişiklik eklemek, eğitim verisine gizli tetikleyici koymak, binlerce soruyla modeli kopyalamak, birinin verisinin eğitimde olup olmadığını anlamak.
 Dördünü karıştırmamak için tek soru yeter: saldırgan **neye dokunuyor**? Kullanım anındaki girdiye mi, eğitim verisine mi, yoksa modelin verdiği cevaplara mı?
 = Dört klasik aile
-**Kaçırma (evasion):** girdiyi azıcık bozup yanlış karar aldırmak. **Zehirleme:** eğitim verisini bozmak. **Çıkarma (extraction):** çok sorgu atıp modeli kopyalamak. **Mahremiyet:** eğitim verisi hakkında bilgi öğrenmek.
+**Kaçırma (evasion):** girdiyi azıcık bozup yanlış karar aldırmak. **Veri zehirleme (poisoning):** eğitim verisini bozmak. **Model çıkarma (extraction):** çok sorgu atıp modeli kopyalamak. **Mahremiyet:** eğitim verisi hakkında bilgi öğrenmek.
 M: Olayı aileyle eşleştir
 Tabelaya çıkartma yapıştırıp aracı yanıltmak :: Kaçırma
 Veri setine tetikleyicili örnek eklemek :: Zehirleme
@@ -301,7 +301,7 @@ Milyonlarca sorguyla kopya model eğitmek :: Çıkarma
 = Çekişmeli örnek nasıl üretilir?
 Eğitimde gradyan, **ağırlıkları** kaybı azaltacak yönde değiştirir. Saldırıda ağırlıklar sabit tutulur, **girdi** kaybı artıracak yönde değiştirilir. En basit yöntem FGSM:
 | x' = x + ε · sign(∇x L(x, y))
-^x^ resim, ^y^ doğru etiket, ^L^ kayıp, ^ε^ her pikselin en fazla değişim miktarı. ε küçükse insan farkı görmez, ama binlerce pikselin hepsi yanlış yöne biraz itildiği için toplam etki büyüktür. Ünlü örnekte panda resmi %99 güvenle gibon olarak sınıflandı.
+^x^ resim, ^y^ doğru etiket, ^L^ kayıp, ^ε^ her pikselin en fazla değişim miktarı. ε küçükse insan farkı görmez, ama binlerce pikselin hepsi yanlış yöne biraz itildiği için toplam etki büyüktür. Ünlü örnekte model, panda resmine %99 güvenle gibon (bir maymun türü) dedi.
 **Beyaz kutu** saldırıda ağırlıklar bilinir ve gradyan doğrudan hesaplanır. **Kara kutu** saldırıda yalnız çıktı görülür: ya çok sayıda sorguyla yön tahmin edilir ya da benzer bir model üzerinde üretilen örnek hedefe **aktarılır** (transferability).
 =~ Binlerce küçük itme nasıl büyür? Hesaplayalım
 Basit bir sınıflandırıcı düşün. Puan = her pikselin ağırlığıyla çarpımının toplamı. Puan artıysa "panda", eksiyse "başka" desin. Şu anki puan +1.5 olsun.
@@ -336,7 +336,7 @@ Aşırı öğrenen model daha savunmasızdır, çünkü gördüğü ile görmedi
 ! "Bu kişi HIV çalışmasındaydı" demek bile ihlaldir.
 = Savunmalar
 **Kaçırmaya:** Çekişmeli eğitim, yani üretilen çekişmeli örnekleri doğru etiketle eğitime katmak. Bilinen saldırı türüne dayanıklılık artar, normal başarı biraz düşebilir. Yanına modelden bağımsız ikinci kontrol konur.
-**Zehirlemeye:** Kaynak doğrulama, sürümleme, tekrar ve aykırı örnek temizliği.
+**Zehirlemeye:** Kaynak doğrulama, veri setini sürümleme, tekrar eden ve ötekilere benzemeyen (aykırı) örnekleri ayıklama, eğitimden sonra yeni modeli eskisiyle aynı testlerde karşılaştırma.
 **Çıkarmaya:** Kullanıcı başına sorgu sınırı, sistematik sorgu örüntüsünü izleme, ayrıntılı olasılık puanlarını döndürmemek.
 **Mahremiyete:** Gereksiz kişisel veriyi baştan almamak ve **diferansiyel gizlilik**. Eğitimde her örneğin gradyanı kırpılır ve gürültü eklenir. Matematiksel güvence verir: tek kişinin verisi olsa da olmasa da sonuç hemen hemen aynıdır. Sınırı **ε (epsilon)** belirler, küçüldükçe koruma artar, model başarısı düşer.
 =~ Diferansiyel gizliliği yazı tura ile anlamak
@@ -346,7 +346,7 @@ Tek kişinin "evet"i hiçbir şey kanıtlamaz, para öyle gelmiş olabilir. Ama 
 | 400 evet geldi: 0.40 = 0.5 × gerçek + 0.25
 | gerçek = 0.30   → %30
 Kişi korundu, istatistik kullanılabilir kaldı. **Diferansiyel gizlilik** bu fikrin ölçülebilir halidir. Model eğitiminde para yerine gradyana gürültü eklenir ve hiçbir örneğin etkisi belli bir sınırı geçemez.
-**ε** ne kadar küçükse gürültü o kadar çoktur: koruma artar, doğruluk düşer. "DP kullandık" cümlesi ε değeri söylenmeden bir şey ifade etmez.
+**ε** ne kadar küçükse gürültü o kadar çoktur: koruma artar, doğruluk düşer. Raporlarda kısaca **DP** (differential privacy) yazılır. "DP kullandık" cümlesi ε değeri söylenmeden bir şey ifade etmez.
 S: Zehirlemeye karşı veri hattı
 > Kaynağı doğrula
 > Tekrarları ve aykırı örnekleri ayıkla
@@ -366,6 +366,8 @@ Bir satıcı "ürünümüz saldırıların %99'unu yakalıyor" diyor. Kulağa ye
 Bu derste bu hesabı kendin yapacaksın. Sonra iki tür savunmayı ayıracağız: çoğu zaman tutan ve **her zaman** aynı kuralı uygulayan. Hangisinin nereye konacağını bilmek, güvenli mimarinin özüdür.
 = Tek ürün yetmez
 Sağlam kurulum dıştan içe: kimlik ve hız sınırı → girdi denetimi → dar yetkili model → araç kapısı → çıktı denetimi → izleme.
+Girdiyi ve çıktıyı denetleyen hazır ürünlere **koruma bariyeri (guardrail)** denir. Bu zincirin iki halkasıdır, tamamı değildir.
+Her halka kendinden öncekine güvenmez, isteği kendisi de doğrular. Bu yaklaşımın adı **sıfır güven (zero trust)**: şirket ağının içinden gelmek, güvenilir olmak demek değildir.
 S: İsteğin geçtiği katmanları sırala
 > Kimlik ve hız sınırı
 > Girdi denetimi
@@ -437,6 +439,7 @@ Bu derste önce o soruları cevaplayacak kaydın nasıl göründüğünü, sonra
 |  "kaynaklar": ["belge:112", "mail:5521"],
 |  "arac": "mail_gonder", "alici_alani": "bilinmeyen.site",
 |  "karar": "engellendi", "kural": "izinli_alici"}
+Kimin, ne zaman, ne yaptığını gösteren bu kayda **denetim kaydı (audit log)** denir.
 **iz_no**, aynı isteğe ait bütün adımları birleştirir. **kaynaklar**, modelin hangi içeriği okuduğunu gösterir. Olaydan sonra "talimat nereden geldi?" sorusunun cevabı bu alandadır.
 **Sürümler** olmadan olayı yeniden üretemezsin. Kişisel veri maskelenir. Kayıtlar ajanın değiştiremeyeceği ayrı bir yerde tutulur.
 H: Hangi kayıt en çok araştırılmayı hak ediyor?
@@ -509,8 +512,8 @@ G: Bir sayfalık olay planı yaz: ajan kandırıldı. Kim aranır, hangi düğme
 =* Bu derste ne çözüyoruz?
 Kullanıcı ajana "faturalarımı getir" dedi, ajan fatura sunucusuna gitti. Sunucu kimi görüyor: kullanıcıyı mı, ajanı mı? Cevap "her şeye yetkili ajan hesabı" ise bütün kullanıcı yetkileri tek satırda çöpe gitmiştir.
 Bu derste jetonun içindeki **kitle (audience)** alanını, jeton aktarmanın neden yasak olduğunu ve yetkinin zincir boyunca nasıl daraltıldığını öğreneceksin.
-= Kafası karışmış vekil
-A sınıfı bir problem: yetkili bir program, yetkisiz birinin isteğini **kendi yetkisiyle** yapar. Adı **confused deputy**, yani kafası karışmış vekil.
+= Şaşkın vekil ajanda
+A2'de gördüğün **şaşkın vekil (confused deputy)**, ajanlarda en sık çıkan yetki sorunudur: yetkili bir program, yetkisiz birinin isteğini **kendi yetkisiyle** yapar.
 | Can (yetkisi: kendi faturası)
 |   → ajan (yetkisi: bütün faturalar)
 |       → fatura sunucusu: "isteyen ajan, izinli" ✓
@@ -521,13 +524,14 @@ Can 8842 numaralı, başkasına ait faturayı isterse sunucu itiraz etmez, çün
 - Bütün faturaları okumak
 - Kendi faturasını okumak ve silmek
 ! Kesişim: Can'ın kapsamı ile ajanın işlemi. Ajanın geniş yetkisi Can'a geçmez.
-= Jetonun içindeki dört alan
-| {"sub": "can-8841",            kim adına
+= Jetonun içindeki alanlar
+| {"iss": "https://giris.sirket", jetonu kim kesti
+|  "sub": "can-8841",            kim adına
 |  "azp": "fatura-ajani",        jetonu hangi uygulama aldı
 |  "aud": "https://fatura.api",  jeton KİMİN İÇİN kesildi
 |  "scope": "fatura.oku",        neye yeter
 |  "exp": 1798300000}            ne zaman biter
-Alan adları sağlayıcıya göre biraz değişir, fikir aynıdır. En çok unutulan **aud** alanıdır. Fatura sunucusu, gelen jetonun imzası doğru olsa bile ^aud^ kendi adresi değilse **reddetmelidir**.
+Alan adları sağlayıcıya göre biraz değişir, fikir aynıdır. Sunucu önce **iss** alanına bakar: jetonu güvendiği giriş sunucusu mu kesmiş? En çok unutulan **aud** alanıdır. Fatura sunucusu, gelen jetonun imzası doğru olsa bile ^aud^ kendi adresi değilse **reddetmelidir**.
 Kontrol etmezse ne olur? Takvim sunucusu için kesilmiş, ele geçirilmiş bir jeton fatura sunucusunda da çalışır. Bir yerdeki sızıntı her yeri açar.
 M: Alanı sorusuyla eşleştir
 sub :: Kim adına?

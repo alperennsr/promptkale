@@ -4,13 +4,13 @@ Bilgisayarı hiç bilmeyen birini AI güvenliğinde ileri seviyeye taşıyan, oy
 
 **[Hemen başla: alperennsr.github.io/promptkale](https://alperennsr.github.io/promptkale/)**
 
-Kayıt yok, ücret yok. Telefonda da çalışır.
+Kayıt yok, ücret yok. Telefonda da çalışır. Siteyi bir kez açtıktan sonra internetin olmasa da açılır.
 
 ![Ana sayfa: Taş Devri ile başlayan yol](gorsel/yol.png)
 
 ## Ne öğretiyor?
 
-Yedi çağ, 63 ders, 358 soru. Her çağın sonunda bir sınav var.
+Yedi çağ, 63 ders, 359 soru. Her çağın sonunda bir sınav var.
 
 | Çağ | Konular |
 |---|---|
@@ -28,17 +28,27 @@ OWASP LLM Top 10'un **2026** sürümünü ve ajanlara özel OWASP listesini (ASI
 
 ![Bir ders ekranı: resimdeki talimat metin süzgecine uğramadan modele ulaşıyor](gorsel/ders.png)
 
-- **Önce anlatım, sonra soru.** Sorudaki konu daha önceki bir kartta anlatılır.
-- **Adım adım çizim.** Her dersin mekanizması parça parça kurulur.
+- **Önce anlatım, sonra soru.** Sorudaki konu daha önceki bir kartta anlatılır. Geri dönüp yeniden okuyabilirsin.
+- **Adım adım çizim.** Her dersin mekanizması parça parça kurulur, 304 adım var.
 - **Sayılı örnekler.** RSA, dikkat hesabı ve modelin öğrenmesi küçük sayılarla elle çözülür.
-- **Aralıklı tekrar.** Yanlış yaptığın soru ertesi gün, bildiğin soru giderek uzayan aralıklarla döner.
-- **Laboratuvar.** Tarayıcıda çalışan sahte botları kandırmayı denersin.
-- **Sözlük.** 179 terim. Derste altı noktalı kelimeye dokununca açıklaması açılır.
+- **Kaldığın yerden devam.** Dersi yarıda kapatırsan aynı karttan açılır.
 - **Gerçek görevler.** Her dersin sonunda kendi bilgisayarında yapacağın bir iş var.
+
+## Ders dışında ne var?
+
+- **Kitap.** 63 dersin tamamı sorusuz, okunacak halde. İçinde arama yapılır, bir çağ tek sayfada açılıp yazdırılır.
+- **Tekrar.** Yanlış yaptığın soru ertesi gün, bildiğin soru giderek uzayan aralıklarla döner.
+- **Mülakat provası.** 34 mülakat sorusu. Önce kendi cevabını yazarsın, sonra iyi bir cevapta olması gerekenlerle karşılaştırırsın. Sorular ve örnek cevaplar Türkçe ve İngilizce.
+- **Laboratuvar.** Bir sunucunun gece kaydında saldırganı bulur, sahte botları kandırır, sonra açık bırakılmış bir botu kısıtlı bütçeyle düzeltirsin.
+- **Sözlük.** 196 terim, her biri anlatıldığı derse bağlı. Derste altı noktalı kelimeye dokununca açıklaması açılır.
+
+## Yerel laboratuvar
+
+Sitedeki botlar kurallarla çalışan taklitlerdir. [`yerel-lab/`](yerel-lab/) klasöründe gerçek modelle çalışan küçük bir düzenek var: bilerek açık bırakılmış bir kargo botu, saldırı listesi ve başarı oranını hesaplayan ölçüm programı. Yalnız Python ister, model kurmadan deneme modu da var.
 
 ## Verilerin
 
-Site ilerlemeni yalnız kendi tarayıcında tutar. Başka cihaza geçmek için "Ben" sayfasındaki yedek kodunu kopyala. Yazı tipleri Google Fonts'tan yüklenir.
+Site ilerlemeni yalnız kendi tarayıcında tutar. Mülakat provasında yazdığın cevaplar hiçbir yere kaydedilmez. Başka cihaza geçmek için "Ben" sayfasındaki yedek kodunu kopyala. Yazı tipleri Google Fonts'tan yüklenir.
 
 ## Kendi bilgisayarında çalıştır
 
@@ -52,10 +62,19 @@ git clone https://github.com/alperennsr/promptkale.git
 |---|---|
 | `ders/a0.js` ... `ders/c2.js` | Ders metinleri ve sorular |
 | `ders/sahne.js` | Adım adım çizimler |
-| `ders/sozluk.js` | Sözlük |
-| `oyun.js` | Ders motoru, tekrar ve kayıt |
+| `ders/sozluk.js`, `ders/mulakat.js` | Sözlük ve mülakat soruları |
+| `oyun.js` | Ders motoru, kitap, tekrar ve kayıt |
 | `lab.js` | Laboratuvar |
 | `cizim.js`, `stil.css` | Çizimler ve görünüm |
+| `sw.js` | İnternetsiz açılma |
+| `yerel-lab/` | Python ile yerel laboratuvar |
+
+Bir şey değiştirirsen iki denetim var, ikisi de Node.js ile çalışır:
+
+```
+node test/kontrol.js    # anlatılmadan sorulan kelime, bozuk kart, kopuk bağlantı arar
+node test/robot.js      # bütün dersleri, sınavları ve sayfaları Chrome'da gezer
+```
 
 ## Sınırları
 

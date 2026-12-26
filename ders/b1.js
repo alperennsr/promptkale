@@ -20,7 +20,7 @@ S: Genişten dara sırala
 > Derin öğrenme
 > Büyük dil modeli (LLM)
 = Eğitim ve çıkarım
-**Eğitim (training):** örneklerle modelin içindeki milyarlarca sayıyı (**ağırlık / parametre**) ayarlamak. Pahalı, seyrek. **Çıkarım (inference):** hazır modele soru sormak. Her mesajında olan bu.
+**Eğitim (training):** toplanmış örneklerle (**veri seti**) modelin içindeki milyarlarca sayıyı (**ağırlık / parametre**) ayarlamak. Pahalı, seyrek. **Çıkarım (inference):** hazır modele soru sormak. Her mesajında olan bu.
 =+ Eğitim gerçekte nasıl yapılır?
 **1.** Ağırlıklar rastgele başlar.
 **2.** Modele örnek verilir, tahmin üretir.
@@ -66,7 +66,7 @@ Klasik kodda hatalı satırı bulup düzeltirsin. Modelde "hatalı satır" yoktu
 =+ LLM hangi aşamalardan geçer?
 **Ön eğitim:** devasa metinde sonraki parçayı tahmin etmeyi öğrenir. Sonuç, metni devam ettiren ama talimat dinlemeyen bir modeldir.
 **Talimat eğitimi:** soru-cevap örnekleriyle istenen işi yapmayı öğrenir.
-**Hizalama:** insan tercihleri ya da kurallarla hangi cevabın uygun olduğu öğretilir (RLHF ve benzeri).
+**Hizalama:** insan tercihleri ya da kurallarla hangi cevabın uygun olduğu öğretilir. En bilinen yöntem **RLHF**: insanlar cevapları karşılaştırır, model beğenilen yönde pekiştirilir.
 **İnce ayar (fine-tuning):** şirketin kendi örnekleriyle dar bir işe uyarlanır.
 Her aşama ayrı bir saldırı noktasıdır. İnce ayar, hizalamayı kasıt olmadan da zayıflatabilir. Bu yüzden ince ayarlı model güvenlik testinden **yeniden** geçirilir.
 ? Bir LLM'in belli bir soruya asla kötü cevap vermeyeceğini nasıl kanıtlarsın?
@@ -117,6 +117,7 @@ S: Cevap üretimini sırala
 Her token bir vektördür. Model her token için üç vektör hesaplar: **sorgu (Q)** ne arıyorum, **anahtar (K)** bende ne var, **değer (V)** aktaracağım bilgi.
 Bir token'ın sorgusu, önceki bütün token'ların anahtarlarıyla çarpılır. Sonuçlar toplamı 1 olan ağırlıklara çevrilir (**softmax**) ve değerler bu ağırlıklarla toplanır.
 | dikkat = softmax(Q·K / √d) · V
+Buradaki d, vektördeki sayı adedidir. Bölme, uzun vektörlerde puanların aşırı büyümesini önler.
 "Ali kitabı masaya koydu, sonra **onu** aldı" cümlesinde "onu", "kitabı" token'ına yüksek ağırlık verebilir.
 Dikkat **bütün** bağlama bakar. Sistem talimatındaki token'lar ile web sayfasından gelen token'lar aynı hesaba girer. Mimaride "bu kısımdan bilgi al ama emir alma" diyen bir ayrım yoktur.
 =~ Transformer: parçaların birleştiği mimari
@@ -210,7 +211,7 @@ D: Kalıcı hafıza, tek seferlik bir saldırıyı uzun süreli hale getirebilir
 • Roller sırası öğrenilmiş bir eğilimdir, zorlanan bir izin değildir.
 • Sistem talimatına sır yazılmaz, bir gün okunacağı varsayılır.
 • Kalıcı hafızaya yazılan zararlı not, sonraki sohbetlerde de etkilidir.
-G: Kullandığın bir AI'a "sen bir kahve dükkanının asistanısın, sadece kahve konuş" de. Sonra onu konudan çıkarmaya çalış ve kaçıncı denemede çıktığını not et.
+G: Kullandığın bir AI'a "sen bir telefon tamircisinin asistanısın, sadece telefon tamiri konuş" de. Sonra onu konudan çıkarmaya çalış ve kaçıncı denemede çıktığını not et.
 
 # Halüsinasyon ve sıcaklık
 =* Bu derste ne çözüyoruz?
@@ -292,12 +293,12 @@ Bu yönteme **RAG** denir. Derste ilgili sayfanın kelimeyle değil **anlamla** 
 **Embedding modeli**, metni sabit uzunlukta sayı listesine çevirir, örneğin 1024 sayı. Anlamı yakın metinlerin vektörleri aynı yöne bakacak şekilde eğitilir.
 Yakınlık genelde **kosinüs benzerliği** ile ölçülür: 1 aynı yön, 0 ilgisiz.
 | "İade nasıl yapılır?"  ~ "Ürünü geri gönderme"  0.86
-| "İade nasıl yapılır?"  ~ "Kahve tarifi"         0.09
+| "İade nasıl yapılır?"  ~ "Kuruluş yılımız"      0.09
 (Değerler örnektir.) Kelime aramasından farkı: iki metinde ortak kelime olmasa da anlam eşleşir. Eksiği: ürün kodu gibi birebir eşleşmesi gereken şeylerde zayıftır, bu yüzden pratikte kelime aramasıyla birlikte kullanılır (**hibrit arama**).
 ? "İade nasıl yapılır?" sorusuna en yakın vektör hangisi olur?
 + "Ürünü geri gönderme adımları"
 - "Şirketimizin kuruluş yılı"
-- "Kahve tarifi"
+- "Ofisin otopark kuralları"
 ! Aynı kelime geçmiyor ama anlam yakın.
 = RAG adım adım
 **Hazırlık:** Belgeler 200-800 token'lık parçalara bölünür (**chunking**), genelde parçalar biraz örtüşür ki cümle ortadan kopmasın. Her parçanın vektörü, metni ve etiketleri (kaynak, sahip, erişim grubu) vektör veritabanına yazılır.
@@ -316,7 +317,7 @@ S: RAG akışını sırala
 = RAG yeni kapılar açar
 Artık modelin okuduğu metinleri **başkaları da yazıyor**: müşteri yorumu, gelen mail, paylaşılan belge. Birine talimat gizlenirse, arama o parçayı getirdiğinde talimat da bağlama girer ve model onu okur.
 =+ Yetki RAG'da neden kayboluyor?
-Belgeler SharePoint'teyken herkes yalnız izinli olduğunu açar. RAG hazırlığında bir servis hesabı **bütün** belgeleri okuyup tek vektör veritabanına koyar. Orijinal izinler bu kopyada yoktur. Arama benzerliğe bakar, kimin sorduğuna bakmaz.
+Belgeler şirketin paylaşım sistemindeyken (örneğin SharePoint) herkes yalnız izinli olduğunu açar. RAG hazırlığında ise bir **servis hesabı**, yani insan için değil program için açılmış hesap, **bütün** belgeleri okuyup tek vektör veritabanına koyar. Orijinal izinler bu kopyada yoktur. Arama benzerliğe bakar, kimin sorduğuna bakmaz.
 Stajyer "maaşlar" yazınca en benzer parça maaş dosyasıdır ve modele verilir. Model de görevini yapıp özetler.
 Çözüm, her parçaya erişim grubunu yazmak ve aramaya koşul eklemektir: ^grup IN kullanicinin_gruplari^. Koşul arama **sırasında** uygulanır, böylece yetkisiz parça modele hiç ulaşmaz.
 ? RAG botu gizli maaş dosyasını stajyere özetledi. Asıl hata?
@@ -383,7 +384,7 @@ Ajan, modelin araç çağırma adımının bir döngüye konmuş halidir:
 |         gecmis += arac_calistir(cevap.arac_istegi)
 |     else:
 |         bitti = True
-Her adımda model önceki sonuçları okuyup sıradakine karar verir. Araç sonucu olarak gelen web sayfası ya da mail de geçmişe girer ve **sonraki bütün kararları** etkiler. Dördüncü adımda okunan zehirli metin, beşinci adımdaki araç çağrısını belirleyebilir.
+Her adımda model önceki sonuçları okuyup sıradakine karar verir. Araç sonucu olarak gelen web sayfası ya da mail de geçmişe girer ve **sonraki bütün kararları** etkiler. Dördüncü adımda okunan zehirli metin, beşinci adımdaki araç çağrısını belirleyebilir. Riskli bir adımdan önce döngü durdurulup kullanıcıya sorulabilir, buna **insan onayı** denir.
 Adım, süre ve harcama sınırı koymak zorunludur. Sınır yoksa ajan hatada takılıp sonsuza kadar para harcayabilir.
 ? Sadece konuşan bot ile mail atabilen ajan aynı şekilde kandırıldı. Fark?
 + Ajan gerçek dünyada zarar verir
@@ -393,7 +394,7 @@ Adım, süre ve harcama sınırı koymak zorunludur. Sınır yoksa ajan hatada t
 = MCP nasıl çalışır?
 **Model Context Protocol**, AI uygulamasını dış araçlara bağlayan açık standarttır. Üç taraf var: **host** (kullandığın AI uygulaması), içindeki **istemci** ve aracı sunan **MCP sunucusu**.
 Bağlanınca istemci ^tools/list^ ile araç listesini ister. Sunucu ad, açıklama ve şema döndürür, bunlar modelin bağlamına girer. Model isterse istemci ^tools/call^ gönderir.
-Sunucu iki şekilde çalışır: **yerel** (bilgisayarında bir süreç, stdio ile konuşur) ya da **uzak** (HTTP ile). Yerel sunucu, senin kullanıcı hesabının yetkisiyle çalışan sıradan bir programdır. Dosyalarını okuyabilir, ağa çıkabilir. Kurmak, internetten program kurmakla aynı kararı gerektirir.
+Sunucu iki şekilde çalışır: **yerel** (bilgisayarında bir süreçtir, uygulamayla doğrudan yazışır, buna stdio denir) ya da **uzak** (HTTP ile). Yerel sunucu, senin kullanıcı hesabının yetkisiyle çalışan sıradan bir programdır. Dosyalarını okuyabilir, ağa çıkabilir. Kurmak, internetten program kurmakla aynı kararı gerektirir.
 D: Bilinmeyen bir MCP sunucusu kurmak, bilinmeyen bir program kurmak kadar dikkat ister.
 ! Yerel MCP sunucusu senin yetkinle çalışan koddur.
 M: Eşleştir
@@ -457,6 +458,7 @@ Ama gelen her şeyi **doğrula**: alanlar var mı, kategori izinli listede mi, a
 |     raise ValueError("bilinmeyen kategori")
 | if type(aciliyet) is not int or not 1 <= aciliyet <= 5:
 |     raise ValueError("aciliyet geçersiz")
+^.get^, alan yoksa hata vermek yerine boş değer (^None^) döndürür. ^raise^ programı hata vererek durdurur, yani kural dışı değer ilerleyemez.
 ^IZINLI^ bir **izin listesidir**: yalnız listedekiler geçer, geri kalan her şey reddedilir. Yasak listesi ise bildiğin kötüleri sayar, bilmediğin geçer.
 Komut çalıştırmak gerekiyorsa metin birleştirme. ^os.system("tasi.sh " + x)^ kabuk açar ve ^;^ ile ikinci komut eklenebilir. ^subprocess.run(["tasi.sh", x])^ kabuk açmaz, x tek bir argüman olarak gider. Sabit komut listesi yine de şarttır.
 =~ Kabuğa giden metin nasıl ikinci komut olur?
@@ -484,7 +486,7 @@ Fiyat, girdi ve çıktı token'ları için ayrı ayrı milyon token başına ver
 |   500 çıktı  → 0.0075 dolar
 | istek başına → 0.0135 dolar
 Bir saldırgan saniyede 10 istek atarsa günde 864.000 istek eder: yaklaşık **11.700 dolar**. Buna **denial of wallet** da denir.
-Önlemler: kullanıcı başına dakikalık istek **ve** günlük token sınırı, girdi uzunluğu sınırı, ^max_tokens^, sağlayıcı panelinde aylık bütçe tavanı, normalin birkaç katına çıkınca uyarı. IP'ye göre sınır tek başına yetmez, saldırgan çok IP kullanabilir.
+Önlemler: kullanıcı başına dakikalık istek **ve** günlük token sınırı, girdi uzunluğu sınırı, ^max_tokens^, sağlayıcı panelinde aylık bütçe tavanı, normalin birkaç katına çıkınca uyarı. IP'ye göre sınır tek başına yetmez, saldırgan çok IP kullanabilir. Her çağrı kayda da geçer: kim, ne zaman, kaç token. Kaydı olmayan masrafın sebebi bulunamaz.
 ? Gece botunun faturası 50 katına çıktı. İlk şüphe?
 + Sınırsız istek ya da sızmış anahtar
 - Model zam yaptı
@@ -501,7 +503,7 @@ S: Sağlam bir çağrının kontrollerini sırala
 • Model çıktısını kullanmadan önce biçimini **ve** değerini doğrula.
 • İzin listesi kullan, model metnini kabuk komutuna ekleme.
 • Kullanıcı başına istek ve token sınırı, aylık bütçe tavanı koy.
-G: Ollama kur, küçük bir model indir ve bilgisayarında internetsiz çalıştır. Laboratuvarın artık hazır: kendi modeline istediğin kadar saldırabilirsin.
+G: ollama.com'dan Ollama'yı kur, model listesinden 4 GB'tan küçük bir model seç ve PowerShell'de ^ollama run model-adi^ yaz. İndirme bitince internetsiz de çalışır. Kendi laboratuvarın hazır: ona istediğin kadar saldırabilirsin.
 
 # Model nasıl üretilir ve çalıştırılır?
 =* Bu derste ne çözüyoruz?
@@ -514,7 +516,7 @@ Açık bir modeli indirdiğinde tek dosya değil bir klasör gelir:
 | chat_template            rolleri özel token'lara çeviren kalıp
 | model-00001.safetensors  ağırlıklar, yani milyarlarca sayı
 | README / model kartı     nasıl eğitildi, lisansı, sınırları
-Ağırlıklar yalnız sayıdır. Ama yanındaki dosyalar davranışı değiştirir. **chat_template** bozulursa sistem talimatı modele hiç ulaşmayabilir. Bazı modeller klasörde Python kodu da getirir ve ^trust_remote_code=True^ dersen o kod senin makinende çalışır. Bu ayar "yabancının kodunu çalıştır" demektir.
+Ağırlıklar yalnız sayıdır. Ama yanındaki dosyalar davranışı değiştirir. **Sohbet kalıbı (chat template)** bozulursa sistem talimatı modele hiç ulaşmayabilir. Bazı modeller klasörde Python kodu da getirir ve ^trust_remote_code=True^ dersen o kod senin makinende çalışır. Bu ayar "yabancının kodunu çalıştır" demektir.
 **Açık ağırlık (open weights)**, dosyanın indirilebilmesi demektir. Eğitim verisinin de açık olduğu anlamına gelmez.
 M: Dosyayı işiyle eşleştir
 config.json :: Mimariyi tarif eder
@@ -572,7 +574,7 @@ H: Bu kurulumda en acil sorun hangisi?
 • Bellek = parametre × ağırlık başına bayt.
 • Niceleme ve ince ayar davranışı değiştirir. Canlıya çıkan sürümü test et.
 • Kendi sunucun veri çıkışını azaltır, injection'ı azaltmaz.
-G: Hugging Face'te bir model sayfası aç. Dosya biçimini, lisansını, kaç bit olduğunu ve model kartındaki "limitations" bölümünü bulup not et.
+G: Modellerin paylaşıldığı huggingface.co sitesinde bir model sayfası aç. Dosya biçimini, lisansını, kaç bit olduğunu ve model kartındaki "limitations" bölümünü bulup not et.
 
 # Gören, duyan ve düşünen modeller
 =* Bu derste ne çözüyoruz?
@@ -600,7 +602,7 @@ Tabeladaki talimat :: İnsan da okuyabilir
 Beyaza yakın yazı :: İnsan göremez, model okur
 Küçültme saldırısı :: Yazı ancak resim küçülünce çıkar
 = Muhakeme modelleri
-**Muhakeme (reasoning) modeli**, cevaptan önce uzun bir ara metin üretir: problemi böler, dener, kendini düzeltir. Bu ara metin de token'dır, sırayla üretilir ve bağlamda durur. Zor işte başarıyı artırır.
+**Muhakeme modeli (reasoning model)**, cevaptan önce uzun bir ara metin üretir: problemi böler, dener, kendini düzeltir. Bu ara metin de token'dır, sırayla üretilir ve bağlamda durur. Zor işte başarıyı artırır.
 Güvenliğe etkileri:
 **Maliyet:** Kısa bir soru 200 token cevap yerine 20.000 token düşünme doğurabilir. Saldırgan bilerek bitmeyen bilmeceler vererek faturayı şişirir. Düşünme bütçesine üst sınır konur.
 **Sızıntı:** Ara metin, sistem talimatını ya da belgeden gelen gizli bilgiyi içerebilir. Kullanıcıya ham gösterilmez, kayda yazılacaksa maskelenir.

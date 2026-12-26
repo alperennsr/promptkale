@@ -13,7 +13,8 @@ AI dünyasının ortak dilidir. Güvenlik araçlarının çoğu da Python'la yaz
 | aktif = True      # bool, doğru/yanlış
 | print(ad)
 ^print(...)^ parantez içindekini ekrana yazar. Metin tek ya da çift tırnakla yazılır.
-Türler önemlidir: ^5 + 5^ sonucu 10, ^"5" + "5"^ sonucu ^"55"^ olur, çünkü metinlerde + yan yana ekler. ^"5" + 5^ ise hata verir. Metni sayıya ^int("5")^ çevirir. ^input()^ her zaman metin döndürür, sayı bekliyorsan çevirmen gerekir.
+Türler önemlidir: ^5 + 5^ sonucu 10, ^"5" + "5"^ sonucu ^"55"^ olur, çünkü metinlerde + yan yana ekler. ^"5" + 5^ ise hata verir. Metni sayıya ^int("5")^ çevirir. ^input()^ kullanıcıdan yazı alır ve her zaman metin döndürür, sayı bekliyorsan çevirmen gerekir.
+^print()^, ^int()^, ^input()^ gibi **isim + parantez** gördüğünde hazır bir iş çağrılıyordur. Kendi işlerini yazmayı bir sonraki derste öğreneceksin.
 ^#^ sonrası açıklamadır, çalışmaz.
 K: Ekrana selam yazdıran Python satırını yaz
 $ print("selam") || print('selam')
@@ -48,12 +49,22 @@ H: Hangi satır hatalı mantık içeriyor? (Sadece yönetici silebilmeli)
 .     kayit_sil()
 . print("bitti")
 ! != "admin değilse" demek. Yani yönetici hariç herkes siliyor. Tek karakterlik felaket.
+=@ Python'u kur ve ilk dosyanı çalıştır
+**Kurmadan denemek için:** colab.research.google.com adresini aç. Google Colab, sayfanın içinde Python çalıştıran ücretsiz bir hizmettir, Google hesabıyla girilir. Kutuya kodu yazıp yanındaki üçgene basarsın.
+**Windows'a kurmak için:** python.org/downloads sayfasından ya da Microsoft Store'dan **Python install manager** programını kur. PowerShell'i açıp ^python^ yaz. Bilgisayarda Python yoksa son sürümü kendisi indirir ve ^>>>^ işaretiyle seni bekler. Buraya yazdığın satır hemen çalışır, çıkmak için ^exit()^ yazarsın.
+**Dosya çalıştırmak için:** Not Defteri'nde kodu yaz, türü "Tüm dosyalar" seçip bir klasöre ^selam.py^ adıyla kaydet. Tür seçmezsen adı ^selam.py.txt^ olur. Klasörü Dosya Gezgini'nde aç, üstteki adres çubuğuna ^powershell^ yazıp Enter'a bas. PowerShell o klasörde açılır:
+| python selam.py
+Başkalarının yazıp paylaştığı hazır koda **kütüphane** ya da **paket** denir. ^pip install paketadi^ komutu paketi internetten indirip kurar. Paket kurmak yabancının kodunu almaktır, bunun tuzağını B1'de göreceksin.
+K:@ PowerShell'de, bulunduğun klasördeki selam.py dosyasını çalıştıran komutu yaz
+$ python selam.py || py selam.py || python .\selam.py || python ./selam.py || python3 selam.py || py .\selam.py
+< selam
+! Önce programın adı, sonra çalıştıracağı dosya.
 =* Aklında kalsın
 • ^=^ atar, ^==^ karşılaştırır.
 • Tırnak içindeki 5 metindir, tırnaksız 5 sayıdır.
 • ^if^ altındaki girintili satırlar yalnız koşul doğruysa çalışır.
 • Koşullarda sınır değerini her zaman elle dene: tam 5 olunca ne oluyor?
-G: python.org'dan Python'u kur ya da tarayıcıda Google Colab aç. Adını soran (^input()^) ve selam veren 3 satırlık programı yaz.
+G: Python'u kur ya da Google Colab aç. Adını soran (^input()^) ve selam veren 3 satırlık programı yazıp çalıştır.
 
 # Python: tekrar ve fonksiyon
 =* Bu derste ne çözüyoruz?
@@ -119,7 +130,7 @@ return :: Sonucu geri ver
 = eval neden tehlikeli?
 ^eval(metin)^ metni Python ifadesi olarak **çalıştırır**. ^eval("2+3")^ sonucu 5'tir. Ama şu da geçerli bir ifadedir:
 | __import__("os").system("whoami")
-Bu, işletim sisteminde komut çalıştırır. Metin kullanıcıdan ya da modelden geliyorsa, programının bütün yetkisiyle istediğini yapabilir. Adı **uzaktan kod çalıştırma (RCE)**, en ağır açık sınıfıdır.
+Bu, işletim sisteminde komut çalıştırır (^whoami^, programın hangi kullanıcıyla çalıştığını yazar, yerine silme komutu da gelebilirdi). Metin kullanıcıdan ya da modelden geliyorsa, programının bütün yetkisiyle istediğini yapabilir. Adı **uzaktan kod çalıştırma (RCE)**, en ağır açık sınıfıdır.
 Güvenli yol, metni kod gibi çalıştırmak yerine **ayrıştırmaktır**: sayı için ^int()^ ya da ^float()^, yapılandırılmış veri için ^json.loads()^. Bunlar veri okur, komut çalıştırmaz. Beklenmeyen biçimde hata verirler, sen de isteği reddedersin.
 H: En tehlikeli satır hangisi?
 . soru = input("İşlem yaz: ")
@@ -135,7 +146,7 @@ H: En tehlikeli satır hangisi?
 ? eval yerine ne yapılmalı?
 + Sadece beklenen biçimi (örneğin sayıları) ayrıştırıp kabul etmek
 - Modele "zararlı kod yazma" demek
-- eval'i try/except içine koyup hataları kullanıcıya göstermemek
+- eval'i aynen bırakıp hata mesajlarını kullanıcıdan gizlemek
 ! Rica güvenlik sınırı değildir. Kodla kısıtla.
 =* Aklında kalsın
 • Döngüyü okurken her turdaki değerleri sırayla yaz.
@@ -188,7 +199,8 @@ API anahtarı isteğe eklenen gizli metindir. Sağlayıcı kim olduğunu ve fatu
 Kodun içine yazma, **ortam değişkeninden** oku:
 | import os
 | anahtar = os.environ["API_KEY"]
-Geliştirirken değer ^.env^ dosyasında durur, bu dosya ^.gitignore^ içine yazılır ki depoya girmesin. Canlı sistemde sır kasası (Vault, bulut secret manager) kullanılır.
+**Git**, kodun her halini saklayan programdır. Kodun geçmişiyle birlikte durduğu yere **depo (repository)** denir, **GitHub** depoların internette tutulduğu en yaygın sitedir.
+Geliştirirken anahtar ^.env^ dosyasında durur, bu dosyanın adı ^.gitignore^ listesine yazılır ki depoya girmesin. Canlı sistemde **sır kasası** kullanılır: sırları şifreli tutan ve kimin okuduğunu kaydeden ayrı bir hizmet (Vault, bulut secret manager).
 Tarayıcıya gönderilen JavaScript'e konan anahtar gizli değildir: F12'de Network sekmesinde herkes görür. Bu yüzden tarayıcı senin sunucuna, sunucun AI sağlayıcısına istek atar.
 H: Hangi satır güvenlik hatası?
 . import os
@@ -452,7 +464,7 @@ Parola ^123456^ ise bunların hiçbiri kurtarmaz, çünkü saldırgan bütün ol
 ! Saldırganın saniyede yaptığı deneme sayısı düşer. Dayanıklılık çıktının görünüşünden değil maliyetten gelir.
 = Hash ile bütünlük kontrolü
 İndirdiğin dosyanın hash'i, üreticinin yazdığıyla aynıysa yolda değişmemiştir. **AI modeli dosyalarında** da aynı kontrol yapılır.
-Windows'ta ^Get-FileHash model.safetensors^, Linux'ta ^sha256sum model.safetensors^ komutu değeri hesaplar. Beklenen değeri dosyayı indirdiğin yansıdan değil üreticinin **resmi sayfasından** alırsın ve 64 karakterin tamamını karşılaştırırsın. Farklıysa dosyayı açmadan silersin.
+Windows'ta ^Get-FileHash model.safetensors^, Linux'ta ^sha256sum model.safetensors^ komutu değeri hesaplar. Beklenen değeri dosyayı indirdiğin aracı siteden değil üreticinin **resmi sayfasından** alırsın ve 64 karakterin tamamını karşılaştırırsın. Farklıysa dosyayı açmadan silersin.
 S: İndirdiğin model dosyasını kontrol et
 > Resmi sayfadaki SHA-256 değerini al
 > Dosyayı indir
@@ -563,7 +575,7 @@ Bu derste her birinin ne olduğunu ve nerede bozulduğunu öğreneceksin: sanal 
 | RUN pip install -r /app/requirements.txt
 | USER uygulama
 | CMD ["python", "/app/bot.py"]
-^FROM^ hangi temel imajdan başlandığını söyler, onun açıkları sana da gelir. ^USER^ satırı yoksa program konteynerde **root** olarak çalışır.
+^FROM^ hangi temel imajdan başlandığını söyler, onun açıkları sana da gelir. ^RUN pip install^ satırı, ^requirements.txt^ listesindeki kütüphaneleri kurar. ^USER^ satırı yoksa program konteynerde **root** olarak çalışır.
 ? Konteyner neden sanal makineden daha zayıf yalıtım sağlar?
 + Ana makineyle aynı çekirdeği paylaşır
 - İçine yalnız Python programları konabilir

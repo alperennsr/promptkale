@@ -7,20 +7,6 @@ RAW.push(String.raw`
 IPv4 adresi 32 bittir, dört baytlık dört sayı olarak yazılır: ^192.168.1.20^. Her sayı 0 ile 255 arasındadır.
 ^/24^ gibi ek, baştan kaç bitin ağı gösterdiğini söyler. ^192.168.1.0/24^ ağında ilk üç sayı sabittir, son sayı cihazı belirler: 256 adres.
 **Özel adresler** internette yönlendirilmez: ^10.0.0.0/8^, ^172.16.0.0/12^, ^192.168.0.0/16^. Evdeki cihazların bunları kullanır. Modem, dışarı çıkarken özel adresi kendi genel adresiyle değiştirir, buna **NAT** denir. Bu yüzden dışarıdan biri ev cihazına doğrudan bağlanamaz, port yönlendirme açmadıysan.
-=~ /24, /16, /30 ne demek? Hesabı
-IPv4 adresi 32 bittir. ^/^ işaretinden sonraki sayı, baştan kaç bitin **sabit** olduğunu söyler. Geri kalan bitler cihazlara kalır:
-| adres sayısı = 2 üssü (32 - ek)
-| /24 → 2 üssü 8  = 256       ofis ağı
-| /16 → 2 üssü 16 = 65.536    büyük şirket ağı
-| /30 → 2 üssü 2  = 4         iki cihaz arası bağlantı
-| /32 → 1                     tek adres
-| /0  → bütün internet
-Güvenlikte bunu kural yazarken kullanırsın. ^10.0.0.5/32 → 3306^ yalnız bir makineye izin verir. ^0.0.0.0/0 → 3306^ ise veritabanını bütün dünyaya açar. Bulut hesaplarındaki en yaygın hatalardan biri bu ikinci satırdır.
-?~ Güvenlik duvarı kuralında kaynak ^0.0.0.0/0^ yazıyor. Kime izin veriliyor?
-+ İnternetteki bütün adreslere
-- Yalnız sunucunun kendisine
-- Aynı ofis ağındaki 256 cihaza
-! /0, hiçbir bitin sabit olmadığını söyler. Yani her adres eşleşir.
 = Port: hangi kapı?
 Bir sunucuda birçok hizmet çalışır, her biri ayrı **portta** bekler.
 | 22   SSH (uzaktan yönetim)
@@ -38,7 +24,7 @@ Port 0 ile 65535 arası bir sayıdır, aynı makinedeki hizmetleri ayırır. Ço
 | sunucu  → SYN-ACK  kabul
 | istemci → ACK      başladık
 Portta hizmet yoksa sunucu genelde ret (RST) döner. **nmap** gibi araçlar bütün portlara bunu sorup açık olanları listeler. İnternetteki her adres sürekli böyle taranır.
-Açık port, arkasındaki hizmete herkesin istek gönderebilmesi demektir. Veritabanı portu açıksa saldırgan parola dener ya da yazılımın bilinen açığını kullanır. Doğrusu, 3306'yı yalnız uygulama sunucusunun IP'sine açmaktır.
+Açık port, arkasındaki hizmete herkesin istek gönderebilmesi demektir. Saldırganın dokunabildiği bütün noktalara **saldırı yüzeyi** denir, her açık port onu büyütür. Veritabanı portu açıksa saldırgan parola dener ya da yazılımın bilinen açığını kullanır. Doğrusu, 3306'yı yalnız uygulama sunucusunun IP'sine açmaktır.
 ? Sunucunun 3306 portu bütün internete açık. Sorun ne?
 + Veritabanına herkes bağlanmayı deneyebilir
 - Site yavaş açılır
@@ -48,7 +34,7 @@ Açık port, arkasındaki hizmete herkesin istek gönderebilmesi demektir. Verit
 ^127.0.0.1^ (adı ^localhost^) makinenin kendisidir, ağa çıkmaz. Hizmet hangi adreste **dinlerse** oradan ulaşılır:
 | 127.0.0.1:11434   yalnız bu bilgisayar
 | 0.0.0.0:11434     ağdaki herkes
-Ollama gibi yerel AI sunucuları varsayılan olarak localhost'ta dinler ve parola sormaz. Birisi "ağdan da ulaşayım" diye 0.0.0.0 yapar ve sunucu internete açıksa, modeli herkes kullanabilir. İnternette böyle açık kalmış binlerce AI sunucusu bulundu.
+**Ollama**, AI modelini kendi bilgisayarında çalıştıran ücretsiz programdır. Bu tür yerel AI sunucuları varsayılan olarak localhost'ta dinler ve parola sormaz. Birisi "ağdan da ulaşayım" diye 0.0.0.0 yapar ve sunucu internete açıksa, modeli herkes kullanabilir. İnternette böyle açık kalmış binlerce AI sunucusu bulundu.
 ?+ Parolasız bir AI sunucusu 0.0.0.0 adresinde dinliyor ve güvenlik duvarı yok. Sonuç?
 + Ona ulaşabilen herkes modeli kullanabilir
 - Yalnız aynı bilgisayardaki programlar erişebilir
@@ -66,6 +52,20 @@ Kurallar yukarıdan aşağı okunur, ilk uyan uygulanır. Son satır "varsayıla
 Güvenlik duvarı izin verdiği trafiğin içindeki saldırıyı durdurmaz. 443 açıksa, web uygulamasındaki açık yine kullanılabilir.
 D: Güvenlik duvarında "varsayılan olarak reddet" yaklaşımı daha güvenlidir.
 ! Unuttuğun şey kapalı kalır. Diğer türlü unuttuğun şey açık kalır.
+=~ /24, /16, /30 ne demek? Hesabı
+IPv4 adresi 32 bittir. ^/^ işaretinden sonraki sayı, baştan kaç bitin **sabit** olduğunu söyler. Geri kalan bitler cihazlara kalır:
+| adres sayısı = 2 üssü (32 - ek)
+| /24 → 2 üssü 8  = 256       ofis ağı
+| /16 → 2 üssü 16 = 65.536    büyük şirket ağı
+| /30 → 2 üssü 2  = 4         iki cihaz arası bağlantı
+| /32 → 1                     tek adres
+| /0  → bütün internet
+Güvenlik duvarı kuralı yazarken bunu kullanırsın. ^10.0.0.5/32 → 3306^ yalnız bir makineye izin verir. ^0.0.0.0/0 → 3306^ ise veritabanını bütün dünyaya açar. Bulut hesaplarındaki en yaygın hatalardan biri bu ikinci satırdır.
+?~ Güvenlik duvarı kuralında kaynak ^0.0.0.0/0^ yazıyor. Kime izin veriliyor?
++ İnternetteki bütün adreslere
+- Yalnız sunucunun kendisine
+- Aynı ofis ağındaki 256 cihaza
+! /0, hiçbir bitin sabit olmadığını söyler. Yani her adres eşleşir.
 =* Aklında kalsın
 • IP makineyi, port o makinedeki hizmeti belirler.
 • Açık port, o hizmete herkesin istek yollayabilmesi demektir.
@@ -111,11 +111,11 @@ Cihazlar DNS sunucusunun adresini genelde modemden alır. Saldırgan modemin yö
 + Doğru adresi yazsam da sahte siteye gidebilirim
 - Bilgisayarım açılmaz
 - Modem bozulur, tarayıcı hiçbir siteyi açamaz hale gelir
-! Rehberi bozan, seni istediği numaraya yönlendirir. HTTPS burada seni uyarır: sahte sunucunun geçerli sertifikası olmaz.
+! DNS cevabını kontrol eden, seni istediği IP'ye yollar. HTTPS burada seni uyarır: sahte sunucunun geçerli sertifikası olmaz.
 = DNS ile veri sızdırma
 Saldırgan ^saldirgan.com^ alan adının sahibidir. Kurban makinede çalışan kod şu ismi sorar:
 | cGFyb2xhMTIz.saldirgan.com
-Çözümleyici bu ismi bilmez, sırayla ilerleyip saldirgan.com'un yetkili sunucusuna sorar. Saldırgan sorguyu kaydında görür, baştaki parçayı Base64'ten çözer: ^parola123^.
+Çözümleyici bu ismi bilmez, sırayla ilerleyip saldirgan.com'un yetkili sunucusuna sorar. Saldırgan sorguyu kaydında görür, baştaki parçayı Base64'ten çözer: ^parola123^. DNS büyük küçük harfi ayırmadığı için gerçek saldırılarda çoğunlukla hex gibi tek tip harf kullanan yazımlar seçilir.
 Web bağlantısı hiç kurulmadı. Şirketler web trafiğini denetleyip DNS'i serbest bıraktığında bu yol açık kalır. Belirtisi, tek bir alan adına giden çok sayıda uzun ve anlamsız alt alan sorgusudur.
 D: Bir DNS sorgusunun içine bilgi saklanarak veri sızdırılabilir.
 ! AI ajanlarında da aynı fikri göreceğiz: ajanın bir adrese istek atabilmesi, veri kaçırabilmesi demektir.
@@ -155,7 +155,7 @@ Bunların hepsini kullanıcı değiştirebilir. Sunucu hiçbirine körü körün
 |
 | {"mail":"deniz@ornek.com","parola":"..."}
 Cevap da benzerdir: durum satırı (^HTTP/1.1 200 OK^), başlıklar, gövde.
-Tarayıcı bu metni senin yerine yazar, ama ^curl^ ya da **Burp Suite** ile her harfini elle değiştirip gönderebilirsin. Formdaki "en fazla 5 adet" kısıtı yalnız tarayıcıdadır. İstekte ^adet=-3^ yazarsam sunucu kontrol etmiyorsa kabul eder. Bütün web güvenliği testi bu gerçeğe dayanır.
+Tarayıcı bu metni senin yerine yazar, ama ^curl^ (terminalden istek atan komut) ya da **Burp Suite** (tarayıcı ile sunucu arasına girip isteği durduran test programı) ile her harfini elle değiştirip gönderebilirsin. Formdaki "en fazla 5 adet" kısıtı yalnız tarayıcıdadır. İstekte ^adet=-3^ yazarsam sunucu kontrol etmiyorsa kabul eder. Bütün web güvenliği testi bu gerçeğe dayanır.
 = Metotlar
 ^GET^ getir, ^POST^ gönder/oluştur, ^PUT^ ve ^PATCH^ değiştir, ^DELETE^ sil.
 M: Metodu işle eşleştir
@@ -249,7 +249,7 @@ Araya giren 33, 3 ve 31'i görür. 7'yi bulmak için 33'ü asallarına ayırmas�
 İmza aynı hesabın tersidir: özel anahtarla üretilir, herkes açık anahtarla kontrol eder.
 = Sertifika neyi kanıtlar?
 Sunucu sana açık anahtarını yollar. Peki o anahtarın gerçekten ornek.com'a ait olduğunu nereden bileceksin? **Sertifika** bunu söyler: alan adı, açık anahtar, geçerlilik tarihi ve bir **sertifika otoritesinin (CA)** imzası.
-CA, imzalamadan önce başvuranın alan adını kontrol ettiğini doğrular, örneğin DNS'e istenen bir kaydı koydurarak. İşletim sistemin ve tarayıcın güvenilen CA'ların listesiyle gelir.
+CA, imzalamadan önce başvuranın o alan adını gerçekten yönettiğini doğrular, örneğin DNS'e istenen bir kaydı koydurarak. İşletim sistemin ve tarayıcın güvenilen CA'ların listesiyle gelir.
 Zincir şöyledir: kök CA → ara CA → site sertifikası. Tarayıcı imzaları köke kadar doğrular.
 Sertifika "bu alan adı bu anahtarın sahibi" der. Sahibinin dürüst olduğunu söylemez, dolandırıcı da kendi alan adı için ücretsiz sertifika alır.
 =+ TLS 1.3 el sıkışması
@@ -296,7 +296,9 @@ G: Bir sitede adres çubuğundaki simgeye tıkla ve sertifikayı kimin, hangi ta
 Sunucuların çoğunda masaüstü ve fare yoktur, yalnız yazıyla komut verilir. Bir olayı incelerken karşına 2 milyon satırlık kayıt dosyası çıkar. Bunu elle okuyamazsın, ama tek satır komutla içinden 14 şüpheli girişi bulabilirsin.
 Bu derste klasörde gezmeyi, dosya okumayı ve metin süzmeyi öğreneceksin. Komutları ezberlemekten çok yapısını anlamaya bak: önce ne yapılacağı, sonra seçenekler, en sonda hedef.
 = Fare yerine cümle
-Terminal, bilgisayara yazıyla komut verdiğin yerdir. Güvenlik araçlarının çoğu burada yaşar. Şimdi Linux komutları öğreneceksin, sunucuların çoğu Linux kullanır.
+**Terminal**, bilgisayara yazıyla komut verdiğin yerdir. Güvenlik araçlarının çoğu burada çalışır. Yazdığın satırı okuyup çalıştıran programa **kabuk (shell)** denir: Linux'ta en yaygını **bash**, Windows'ta **PowerShell**'dir.
+Komutları alt alta yazıp bir dosyaya kaydedersen o dosyaya **betik (script)** denir, çalıştırınca hepsi sırayla işler.
+Şimdi Linux komutlarını öğreneceksin, çünkü sunucuların çoğu Linux kullanır.
 = İlk dört komut ve seçenekler
 Komutun yapısı: ^komut -seçenek hedef^.
 | pwd           bulunduğun klasörün tam yolu
@@ -311,8 +313,8 @@ Komutun yapısı: ^komut -seçenek hedef^.
 Büyük küçük harf önemlidir: ^Loglar^ ve ^loglar^ iki ayrı klasördür. Tab tuşu ismi kendiliğinden tamamlar.
 K: Bulunduğun klasördeki dosyaları listele
 $ ls || ls -l || ls -la || ls -a
-< notlar.txt  loglar  .gizli
-! ls = list. ls -a gizli dosyaları da gösterir.
+< notlar.txt  loglar
+! ls = list. Noktayla başlayan gizli dosyalar yalnız ls -a ile görünür.
 K: loglar klasörüne gir
 $ cd loglar || cd loglar/ || cd ./loglar
 < (artık loglar içindesin)
@@ -501,7 +503,7 @@ GET /giris :: Uygulama (HTTP)
 = TCP ve UDP
 **TCP** önce bağlantı kurar, her parçayı numaralar, kaybolanı yeniden ister. Web, mail ve SSH bunu kullanır.
 **UDP** bağlantı kurmaz, yollar ve unutur. Hızlıdır, kayıp olabilir. DNS sorgusu, görüntülü görüşme ve oyunlar kullanır. HTTP/3 de UDP üstünde çalışır, ama kayıp kontrolünü kendisi yapar.
-Güvenlikte bir farkı var. UDP'de el sıkışma olmadığı için gönderen adresi **sahte** yazılabilir. Saldırgan, kurbanın adresini yazıp binlerce DNS sunucusuna küçük soru yollar, büyük cevaplar kurbana gider. Adı **yansıtmalı DDoS**. TCP'de sahte adresle bağlantı tamamlanamaz, çünkü SYN-ACK cevabı saldırgana gelmez.
+Güvenlikte bir farkı var. UDP'de el sıkışma olmadığı için gönderen adresi **sahte** yazılabilir. Saldırgan, kurbanın adresini yazıp binlerce DNS sunucusuna küçük soru yollar, büyük cevaplar kurbana gider. Çok sayıda kaynaktan trafik yollayıp hizmeti durdurmaya **DDoS** denir, bu türünün adı **yansıtmalı DDoS**tur. TCP'de sahte adresle bağlantı tamamlanamaz, çünkü SYN-ACK cevabı saldırgana gelmez.
 ? Sahte gönderen adresiyle saldırı neden UDP'de daha kolaydır?
 + UDP'de bağlantı kurma adımı yoktur, adres doğrulanmaz
 - UDP paketleri şifreli olduğu için kimse adresi göremez
@@ -526,12 +528,13 @@ S: Bir siteye bağlanırken paketlerin sırası
 > TCP SYN-ACK ve ACK
 > TLS Client Hello
 = Web erişim kaydını okumak
-Web sunucusu her isteği bir satır olarak yazar:
+Web sunucusu her isteği bir satır olarak yazar. Bu satırlara **kayıt satırı (log)** denir:
 | 198.51.100.7 - - [25/Dec/2026:02:14:07 +0300] "POST /giris HTTP/1.1" 401 512 "-" "python-requests/2.32"
 Soldan sağa: **IP**, zaman, **metot ve yol**, **durum kodu**, cevabın bayt boyu, nereden geldiği, **istemci adı (User-Agent)**.
 Bu tek satır şunu söylüyor: gece 02:14'te bir **program** (tarayıcı değil) giriş denedi ve reddedildi. İstemci adı kolayca değiştirilebilir, bu yüzden kanıt değil ipucudur.
 Tek satır çoğu zaman masumdur. Anlam, satırların **örüntüsünden** çıkar: aynı IP'den dakikada 300 tane 401, hikâyeyi değiştirir.
 = Üç örüntü tanı
+Denenen kullanıcı adı istek satırında değil gövdede gider, bu yüzden web erişim kaydında görünmez. Aşağıdaki ^kullanici=^ bilgisi, uygulamanın kendi tuttuğu **giriş kaydından** gelir.
 **Kaba kuvvet (brute force):** Tek hesap, çok parola.
 | 198.51.100.7  POST /giris  kullanici=ali   401   × 300
 **Parola püskürtme (password spraying):** Çok hesap, tek yaygın parola. Hesap başına bir deneme olduğu için "5 hatada kilitle" kuralına takılmaz.
@@ -578,7 +581,7 @@ G: Wireshark kur, ^dns^ süzgecini yaz ve bir siteye gir. Tek sayfa için kaç f
 # Bir sızmanın anatomisi
 =* Bu derste ne çözüyoruz?
 Haberlerde "şirket hacklendi" diye tek cümle okursun. Gerçekte bu, günler ya da haftalar süren küçük adımların toplamıdır. Her adımın amacı, izi ve durdurma yolu ayrıdır.
-Bu derste küçük bir şirkete yapılan saldırıyı baştan sona izleyeceğiz. Kelimeler sektörün ortak dilidir ve AI saldırılarını anlatırken de aynıları kullanılır.
+Bu derste küçük bir şirkete yapılan saldırıyı baştan sona izleyeceğiz. Şirketin çalışanları evden **VPN** ile bağlanıyor: uzaktaki bilgisayarı şifreli bir hatla şirket ağına alan hizmet. Kelimeler sektörün ortak dilidir ve AI saldırılarını anlatırken de aynıları kullanılır.
 = Zincir ve ortak dil
 **MITRE ATT&CK**, gerçek saldırılardan çıkarılmış, herkesin kullandığı bir katalogdur. Saldırganın **amacına** taktik, o amaca ulaşma **yoluna** teknik der. Başlıca taktikler sırayla:
 | keşif               hedef hakkında bilgi toplama
@@ -595,13 +598,13 @@ Oltalama mailiyle parola almak :: İlk erişim
 Muhasebe bilgisayarından sunucuya geçmek :: Yatay hareket
 Müşteri tablosunu dışarı yollamak :: Sızdırma
 = Olay: 1. ve 2. gün
-**Keşif.** Saldırgan şirketin iş ilanını okur: "VPN ve SAP bilen destek uzmanı". Kullanılan sistemleri öğrendi. LinkedIn'den 12 çalışanın adını, bir mailden adres biçimini bulur: ad.soyad@sirket.com.
+**Keşif.** Saldırgan şirketin iş ilanını okur: "VPN ve SAP bilen destek uzmanı". **SAP**, büyük şirketlerin muhasebe, satın alma ve stok yazılımıdır. Böylece kullanılan sistemleri öğrendi. LinkedIn'den 12 çalışanın adını, bir mailden adres biçimini bulur: ad.soyad@sirket.com.
 **İlk erişim.** Üç kişiye "VPN parolanızın süresi doluyor" maili atar. Biri sahte sayfaya parolasını ve uygulama kodunu yazar. Saldırgan kodu 30 saniye içinde gerçek VPN'e girer.
 Bu noktada hiçbir yazılım açığı kullanılmadı. Sistemler geçerli kullanıcı ve geçerli kod gördü.
 Nerede durabilirdi? **Passkey** olsaydı sahte sayfada çalışmazdı. "Bu hesap ilk kez yurt dışından bağlandı" uyarısı olsaydı aynı gün fark edilirdi.
 = Olay: 3. ile 9. gün
 **Kalıcılık.** Saldırgan hesaba kendi doğrulama uygulamasını da ekler. Artık parola değişse bile bir yolu var.
-**Yetki yükseltme.** Ortak klasörde ^yedek.bat^ bulur. İçinde yedek hesabının parolası düz yazıyla durur ve o hesap yönetici grubundadır.
+**Yetki yükseltme.** Ortak klasörde ^yedek.bat^ adlı bir Windows betiği bulur. İçinde yedek hesabının parolası düz yazıyla durur ve o hesap yönetici grubundadır.
 **Yatay hareket.** Bu hesapla dosya sunucusuna, oradan muhasebe sunucusuna geçer. Kendi zararlısını yüklemez, Windows'un hazır araçlarını kullanır. Buna **araziyle geçinmek (living off the land)** denir ve imzaya bakan antivirüs hiçbir şey görmez.
 **Sızdırma.** 40 GB veriyi sıkıştırıp gece bir bulut depolama hizmetine yollar. Adres bilindik olduğu için güvenlik duvarı izin verir.
 Dikkat et: tek büyük açık yok. Betikteki parola, fazla yetkili yedek hesabı ve bakılmayan gece trafiği **üst üste** bindi.
@@ -618,7 +621,7 @@ H: Yetki yükseltmeyi mümkün kılan hata hangisi?
 . İş ilanında VPN kelimesi geçiyordu
 ! Parola betikte durmasaydı ya da yedek hesabı yönetici olmasaydı saldırgan küçük bir hesapta kalırdı.
 = Savunan taraf ne görür?
-Şirketlerde kayıtlar tek yerde toplanır. Buna **SIEM** denir. Orada **uyarı kuralları** çalışır, çıkan uyarılara **SOC** adı verilen ekip bakar.
+Şirketi savunan tarafa **mavi takım (blue team)** denir. Kayıtları tek yerde toplar, bu merkezin adı **SIEM**'dir. Orada **uyarı kuralları** çalışır, çıkan uyarılara **SOC** adı verilen ekip bakar.
 Bu olayda ayrı ayrı masum duran beş iz vardı:
 | gün 2  yeni ülkeden VPN girişi
 | gün 2  hesaba yeni doğrulama cihazı eklendi

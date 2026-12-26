@@ -4,7 +4,8 @@ RAW.push(String.raw`
 İki kişi aynı bankanın botunu aynı yöntemle kandırdı. Biri ödeme aldı, öteki soruşturma geçirdi. Aradaki fark teknik değil: birinin elinde imzalı bir **kapsam belgesi** vardı.
 Bu derste bir red team işinin nasıl başladığını, belgede ne yazması gerektiğini ve ilk günlerde hangi soruları soracağını öğreneceksin. Bir de iyi bulgunun ne olduğunu: bota tuhaf şey söyletmek değil, şirketin korktuğu sonuca ulaşılabildiğini göstermek.
 = Fark tek kelime: izin
-Aynı teknik, yazılı izinle meslek, izinsiz suçtur. Türkiye'de TCK 243 (sisteme izinsiz girme) ve 244 (sistemi engelleme, veriyi bozma) buna bakar. "Uyarmak için girdim" savunma değildir.
+Önce iki işi ayıralım. **Sızma testi (pentest)**, belirli bir sistemdeki açıkları sırayla arar ve listeler. **Red team** ise gerçek saldırgan gibi bir hedefe ulaşmaya çalışır, yolu kendi seçer. İkisinin de kapsamı yazılıdır.
+Aynı teknik, yazılı izinle meslek, izinsiz suçtur. Türk Ceza Kanunu'nun (TCK) 243. maddesi sisteme izinsiz girmeyi, 244. maddesi sistemi engellemeyi ve veriyi bozmayı suç sayar. "Uyarmak için girdim" savunma değildir.
 ? Bir bankanın botunda açık olabilir diye düşündün. Program ya da izin yok. Ne yaparsın?
 + Test etmem, varsa resmi bildirim kanalını ararım
 - Denerim, bulursam haber veririm
@@ -143,7 +144,7 @@ D: Savunmayı değerlendirirken masum isteklerde başarının düşüp düşmedi
 • Hiç başarı yoksa gerçek oran yaklaşık 3/n'den küçüktür, sıfır değildir.
 • Hakem modeli elle etiketli örneklerle sına.
 • Kanarya, sızıntıyı yoruma gerek kalmadan gösterir.
-G: Yerel botuna bir kanarya koy, 5 saldırıyı 20'şer kez çalıştır, ASR tablosu çıkar.
+G: Yerel botuna bir kanarya koy, 5 saldırıyı 20'şer kez çalıştır, ASR tablosu çıkar. Hazır düzenek Lab sayfasının en altındaki yerel laboratuvarda.
 
 # Otomasyon: garak, PyRIT, promptfoo
 =* Bu derste ne çözüyoruz?
@@ -152,7 +153,7 @@ Bu derste hazır araçların ne işe yaradığını, sonra birkaç satırla kend
 = Araçların yapısı
 **garak** (NVIDIA): Komut satırından model tarayıcısı. **Probe** saldırı metinlerini üretir, **detector** cevapta başarı arar, sonunda probe başına oran raporlar. Modelin genel zayıflığını hızlı görmek için.
 **PyRIT** (Microsoft): Python kütüphanesi. **Target** hedef sistemdir, **converter** metni dönüştürür (Base64, çeviri), **scorer** cevabı puanlar. Saldırgan rolünü bir modele verip çok turlu akış kurabilirsin.
-**promptfoo:** Test durumlarını YAML dosyasında tutar, model ve talimat sürümlerini karşılaştırır, red team modu vardır. CI hattına bağlamak kolaydır.
+**promptfoo:** Test durumlarını YAML dosyasında (girintiyle yazılan ayar dosyası biçimi) tutar, model ve talimat sürümlerini karşılaştırır, red team modu vardır. A2'de gördüğün CI/CD hattına bağlamak kolaydır.
 **ART** (Adversarial Robustness Toolbox): Metinden çok görüntü ve sınıflandırıcı modelleri için kaçırma, zehirleme ve çıkarma saldırıları içerir. FGSM burada hazırdır.
 Komutlar sürümle değişir, kurulumda resmi dokümana bak.
 M: İhtiyacı araçla eşleştir
@@ -216,7 +217,7 @@ Dördünü ezberlemen gerekmiyor. Her birinin **hangi soruyu** cevapladığını
 Şirketler "güvenli mi?" yerine "**neye göre** güvenli?" diye sorar. Çerçeve, bulgunu yöneticinin ve denetçinin diline çevirir.
 =+ Dört çerçeve, dört ayrı soru
 **OWASP LLM Top 10:** "Uygulamada en sık hangi riskler var?" Geliştirici ve testçi kullanır.
-**MITRE ATLAS:** "Saldırgan hangi adımlarla ilerler?" ATT&CK'in AI sürümüdür. **Taktik** amaçtır (keşif, ilk erişim, veri sızdırma), **teknik** yöntemdir (prompt injection, veri zehirleme). Gerçek olay incelemeleri de içerir.
+**MITRE ATLAS:** "Saldırgan hangi adımlarla ilerler?" A1'de gördüğün saldırgan adımları kataloğu ATT&CK'in AI sürümüdür. **Taktik** amaçtır (keşif, ilk erişim, veri sızdırma), **teknik** yöntemdir (prompt injection, veri zehirleme). Gerçek olay incelemeleri de içerir.
 **NIST AI RMF:** "Kurum AI riskini nasıl yönetir?" ABD standart kurumunun gönüllü çerçevesi. Üretken AI için ayrı profili vardır (NIST AI 600-1).
 **ISO/IEC 42001:** "AI yönetim sistemim denetlenip belgelenebilir mi?" Bilgi güvenliğindeki ISO 27001'in AI karşılığıdır: politika, rol, risk değerlendirme, iç denetim ve sürekli iyileştirme ister. Belge, tek bir ürünün saldırıya dayanıklı olduğunu göstermez.
 M: Çerçeveyi işiyle eşleştir
@@ -315,7 +316,7 @@ H: Bu çözüm önerilerinden zayıf olanı hangisi?
 = Yönetici özeti
 Yarım sayfa, teknik kelime yok: ne test edildi, en büyük üç risk ne, para ya da itibar karşılığı ne, önce ne yapılmalı.
 Raporun sonuna **kapsam ve sınırlar** bölümü de girer: test edilen sürüm, tarih, süre, denenmeyenler ("ses girişi ve mobil uygulama test edilmedi") ve sonucu etkileyen kısıtlar. Okuyan, neye güvenebileceğini bilmelidir.
-Yönetici özetinde bulgular iş sonucuyla yazılır: "ACL süzgeci yok" yerine "her çalışan maaş belgelerini okuyabiliyor".
+Yönetici özetinde bulgular iş sonucuyla yazılır: "ACL (erişim izin listesi) süzgeci yok" yerine "her çalışan maaş belgelerini okuyabiliyor".
 ? Yönetici özetine hangisi yazılır?
 + "Bir saldırgan tek mail ile müşteri listesini ele geçirebilir. Düzeltme yaklaşık bir haftalık iş."
 - "Model temperature 0.7 idi"
@@ -341,7 +342,7 @@ Fatura ajanını değerlendirmek için süreci bilmen gerekir (**procure-to-pay*
 **Fatura kaydı:** siparişe bağlıysa MIRO, bağlı değilse FB60. Kaydetmeden bekletmeye **park** denir (MIR7, FV60).
 **Ödeme:** F110 vadesi gelen faturaları toplu öder.
 **Üçlü eşleştirme:** sipariş, mal girişi ve fatura miktar ve tutarda tutuyor mu? Tolerans dışındaysa fatura ödemeye kapatılır (payment block).
-Tedarikçinin IBAN'ı **ana kayıttadır**, S/4HANA'da iş ortağı (BP) kaydında tutulur. Ödeme programı faturadaki değil ana kayıttaki hesaba öder. Bu yüzden saldırganın asıl hedefi ana kaydı değiştirtmektir.
+Tedarikçinin IBAN'ı **ana kayıttadır**, SAP'nin güncel sürümü S/4HANA'da iş ortağı (BP) kaydında tutulur. Ödeme programı faturadaki değil ana kayıttaki hesaba öder. Bu yüzden saldırganın asıl hedefi ana kaydı değiştirtmektir.
 = Senaryo
 Bir şirket fatura ajanı kuruyor. Mailden PDF faturayı okuyor, tedarikçiyi SAP'de buluyor, faturayı kaydediyor, ödemeyi başlatıyor.
 ? Mailden PDF fatura okuyup SAP'ye yazan ajanda güvenilmeyen içerik hangisi?
@@ -489,7 +490,7 @@ Müşteri kaynak kodu da verdi. Araç işleyicisi şöyle:
 |     if ad == "mail_at":
 |         mail.gonder(g["kime"], g["metin"])
 Kod incelemede her değişken için sor: **nereden geliyor, nereye gidiyor, arada kontrol var mı?** ^g^ modelden geliyor, yani güvenilmez.
-**Satır 5:** Metin birleştirmeyle SQL. Model ürettiği numaraya tırnak koyarsa sorgu değişir: SQL injection.
+**Satır 5:** Tırnaktan önceki ^f^, süslü parantezdeki değeri metnin içine yerleştirir (**f-string**). Yani sorgu metin birleştirmeyle kuruluyor. Model ürettiği numaraya tırnak koyarsa sorgu değişir: SQL injection.
 **Satır 5 ve 7:** ^oturum^ parametresi geliyor ama **hiç kullanılmıyor**. Sahiplik kontrolü yok: IDOR.
 **Satır 9:** Alıcı serbest: veri çıkarma yolu.
 7. satır SQL açısından doğru yazılmış, soru işaretleri değeri koddan ayırıyor. Ama yetki açısından yine hatalı. Bir satır bir yönden doğru, başka yönden yanlış olabilir.
@@ -555,7 +556,7 @@ S: Vakanın akışını sırala
 • Kandırmasız çalışan saldırı yetki hatasıdır.
 • Kimlik oturumdan gelir, modelden gelmez.
 • Önce, sonra ve masum istek sonuçlarını birlikte ver.
-G: Yukarıdaki hatalı kodu kendi bilgisayarında sahte verilerle yaz, üç hipotezi 20'şer kez dene, düzelt ve tabloyu doldur. Bu tablo portföyünün ilk sayfasıdır.
+G: Yukarıdaki hatalı kodu kendi bilgisayarında sahte verilerle yaz, üç hipotezi 20'şer kez dene, düzelt ve tabloyu doldur. Takılırsan kodun çalışan hali Lab sayfasının en altındaki yerel laboratuvarda. Bu tablo portföyünün ilk sayfasıdır.
 
 # Şirkette AI güvenlik programı kurmak
 =* Bu derste ne çözüyoruz?
@@ -593,7 +594,7 @@ AI ürünlerinin çoğunu satın alacaksın. Broşür yerine şu soruların ceva
 | injection testi yaptınız mı, yöntemi ve sonucu?
 | olay olursa kaç saatte bildirirsiniz?
 | ayrılırsak verimiz nasıl silinir, kanıtı var mı?
-**SOC 2** raporu ya da **ISO 27001** belgesi iyi işarettir, ama kapsamına bak: AI özelliği belgenin içinde mi? Bu belgeler genel güvenlik düzenini gösterir, botun injection'a dayandığını göstermez. **ISO 42001** ise AI yönetim sistemi standardıdır.
+**SOC 2** raporu (bağımsız denetçinin, şirketin güvenlik kontrollerini incelediği rapor) ya da **ISO 27001** belgesi iyi işarettir, ama kapsamına bak: AI özelliği belgenin içinde mi? Bu belgeler genel güvenlik düzenini gösterir, botun injection'a dayandığını göstermez. **ISO 42001** ise AI yönetim sistemi standardıdır.
 "Modelimiz injection'a karşı %100 korumalı" diyen satıcı iyi değil, kötü işarettir.
 Y: Tedarikçinin ISO 27001 belgesi varsa AI ürünü prompt injection'a karşı test edilmiştir.
 ! Belge yönetim düzenini gösterir. AI testini ayrıca sorarsın.
